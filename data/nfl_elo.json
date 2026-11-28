@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-11-27T19:56:39.511Z"
+    "extractedUTC": "2026-11-28T18:54:14.644Z"
   },
-  "generatedAt": "2026-11-27T19:56:39.511Z",
-  "completedGamesSha256": "739025d3dabf4377f059e768d89f57b9a7caf716782cceafc3781e8894ed1d0f",
+  "generatedAt": "2026-11-28T18:54:14.644Z",
+  "completedGamesSha256": "13cca2d82b666a2315b5cfd4b34a397db1744a5a69e5ca872d13fc82f1f4895f",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-11-27T19:56:39.383Z",
+    "asOf": "2026-11-28T18:54:14.509Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7443,
+    "acceptedGames": 7444,
     "rejected": {
-      "recentOrFuture": 105,
+      "recentOrFuture": 104,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -52,8 +52,8 @@
         "lastGameDate": "2026-11-22"
       },
       "PIT": {
-        "games": 10,
-        "lastGameDate": "2026-11-22"
+        "games": 11,
+        "lastGameDate": "2026-11-27"
       },
       "ATL": {
         "games": 10,
@@ -152,8 +152,8 @@
         "lastGameDate": "2026-11-26"
       },
       "DEN": {
-        "games": 10,
-        "lastGameDate": "2026-11-22"
+        "games": 11,
+        "lastGameDate": "2026-11-27"
       }
     },
     "limitations": [
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-11-26",
+  "lastGameDate": "2026-11-27",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7443,
-  "completed2026": 167,
+  "completedGames": 7444,
+  "completed2026": 168,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -228,7 +228,7 @@
     "CIN": 1536.6149400222719,
     "CLE": 1480.4937686320802,
     "DAL": 1435.2628709511905,
-    "DEN": 1666.1630687220652,
+    "DEN": 1640.0764819225435,
     "DET": 1602.186883669591,
     "GB": 1526.5070495914213,
     "HOU": 1507.8229628164424,
@@ -245,7 +245,7 @@
     "NYG": 1477.7274897182278,
     "NYJ": 1360.441470860287,
     "PHI": 1478.3731975101173,
-    "PIT": 1531.9696382394047,
+    "PIT": 1558.0562250389264,
     "SEA": 1618.355351104032,
     "SF": 1659.6576043183095,
     "TB": 1435.949973408492,
