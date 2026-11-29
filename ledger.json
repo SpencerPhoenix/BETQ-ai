@@ -7384,6 +7384,84 @@
         "challengerKey": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c"
       },
       "id": "415d6baa16fac7350da27f64e865b68509e029b3ffe37037e440616f2f1c22d5"
+    },
+    {
+      "type": "CUSTODY",
+      "gameId": "2026_12_NO_CIN",
+      "at": "2026-11-29T16:49:36.000Z",
+      "payload": {
+        "captureId": "27cd7494f75c4b73c983321c1a9eb8fc9a2de67561fc728bbeffea143310728b",
+        "remoteCommit": "06c4c1dc8c873733b11592a8d74acc1e9b9d6fc0",
+        "remoteObservedAt": "2026-11-29T16:49:36.000Z",
+        "assurance": "OPERATOR_OBSERVED_AUTHENTICATED_GITHUB_READBACK",
+        "timestampBasis": "GITHUB_DATE_UPPER_BOUND_1S"
+      },
+      "id": "c780938b3b503c94e29950c151dd96ef0610bb6849b5c6df8156926d850675e9"
+    },
+    {
+      "type": "CUSTODY",
+      "gameId": "2026_12_BAL_HOU",
+      "at": "2026-11-29T16:49:36.000Z",
+      "payload": {
+        "captureId": "7fd83eb77cff1ee28d9c67540b57776e6e40f8a3ec2e5d31cb0b0a2c0c2adf4c",
+        "remoteCommit": "06c4c1dc8c873733b11592a8d74acc1e9b9d6fc0",
+        "remoteObservedAt": "2026-11-29T16:49:36.000Z",
+        "assurance": "OPERATOR_OBSERVED_AUTHENTICATED_GITHUB_READBACK",
+        "timestampBasis": "GITHUB_DATE_UPPER_BOUND_1S"
+      },
+      "id": "074269887bd907b9f44fa8b21889dec0602c93d07b5de73d0b2cd680c606c204"
+    },
+    {
+      "type": "CUSTODY",
+      "gameId": "2026_12_NYG_IND",
+      "at": "2026-11-29T16:49:36.000Z",
+      "payload": {
+        "captureId": "399eb3c9c6aafb544e835161c88b2d3a62cc34f2fe1bf147a468600494e8549e",
+        "remoteCommit": "06c4c1dc8c873733b11592a8d74acc1e9b9d6fc0",
+        "remoteObservedAt": "2026-11-29T16:49:36.000Z",
+        "assurance": "OPERATOR_OBSERVED_AUTHENTICATED_GITHUB_READBACK",
+        "timestampBasis": "GITHUB_DATE_UPPER_BOUND_1S"
+      },
+      "id": "647d711d5eb1baf4d5e92e9b89f7e489d177983de667e10b52d9c55d64d19b0a"
+    },
+    {
+      "type": "CUSTODY",
+      "gameId": "2026_12_NYJ_MIA",
+      "at": "2026-11-29T16:49:36.000Z",
+      "payload": {
+        "captureId": "3f5b9ec198987cf6be794cdb3d11697082cd148f54fdf405cf396b2900b87069",
+        "remoteCommit": "06c4c1dc8c873733b11592a8d74acc1e9b9d6fc0",
+        "remoteObservedAt": "2026-11-29T16:49:36.000Z",
+        "assurance": "OPERATOR_OBSERVED_AUTHENTICATED_GITHUB_READBACK",
+        "timestampBasis": "GITHUB_DATE_UPPER_BOUND_1S"
+      },
+      "id": "bffa950ad69700e77801adb6bb2f443112871d9b0454fe12809b4f5174d0e3af"
+    },
+    {
+      "type": "CUSTODY",
+      "gameId": "2026_12_ATL_MIN",
+      "at": "2026-11-29T16:49:36.000Z",
+      "payload": {
+        "captureId": "21386b6d886aa3e442fade2fbb08d15b6040d42fcb8a4a870e1b5fbaf6ccc25a",
+        "remoteCommit": "06c4c1dc8c873733b11592a8d74acc1e9b9d6fc0",
+        "remoteObservedAt": "2026-11-29T16:49:36.000Z",
+        "assurance": "OPERATOR_OBSERVED_AUTHENTICATED_GITHUB_READBACK",
+        "timestampBasis": "GITHUB_DATE_UPPER_BOUND_1S"
+      },
+      "id": "9d029f09354d3e2a9dad973cc94d72a11e5161c15565d68c083a9436711a5241"
+    },
+    {
+      "type": "CUSTODY",
+      "gameId": "2026_12_TEN_JAX",
+      "at": "2026-11-29T16:49:36.000Z",
+      "payload": {
+        "captureId": "415d6baa16fac7350da27f64e865b68509e029b3ffe37037e440616f2f1c22d5",
+        "remoteCommit": "06c4c1dc8c873733b11592a8d74acc1e9b9d6fc0",
+        "remoteObservedAt": "2026-11-29T16:49:36.000Z",
+        "assurance": "OPERATOR_OBSERVED_AUTHENTICATED_GITHUB_READBACK",
+        "timestampBasis": "GITHUB_DATE_UPPER_BOUND_1S"
+      },
+      "id": "44bab9e52021c8deaefa6ad06010409ae9e37ddfb31f69cc21862a48fb2ceb18"
     }
   ]
 }
