@@ -7462,6 +7462,26 @@
         "timestampBasis": "GITHUB_DATE_UPPER_BOUND_1S"
       },
       "id": "44bab9e52021c8deaefa6ad06010409ae9e37ddfb31f69cc21862a48fb2ceb18"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-11-29T16:49:40.755Z",
+      "payload": {
+        "runKey": "46286114247.1",
+        "failedWeeks": [],
+        "productionCompatible": true,
+        "productionHealth": {
+          "compatible": true,
+          "reason": null,
+          "httpStatus": 200
+        },
+        "finalSourceAvailable": true,
+        "resultConflicts": [],
+        "scopeLimited": false,
+        "phase": "SETTLEMENT"
+      },
+      "id": "2bf1668591ea528ec1935ebf10db1b23b0c4717a8ddd12d2f813ebfc67cd961e"
     }
   ]
 }
