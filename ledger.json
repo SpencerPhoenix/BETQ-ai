@@ -6364,6 +6364,1026 @@
         "scopeLimited": false
       },
       "id": "c5f2aa8c6540b50cf1507c1acfb0abb2c81719cef1d71d918e71e604ea1976ab"
+    },
+    {
+      "type": "CAPTURED",
+      "gameId": "2026_12_NO_CIN",
+      "at": "2026-11-29T16:49:31.156Z",
+      "payload": {
+        "reservationId": "388bac8ff74bd22207becf141ddf795260e1fe3f1c00c3a01cbf08c303ad0da4",
+        "record": {
+          "schema": 1,
+          "policy": "BETQ_MODEL_ONLY_CAPTURE_V2",
+          "gameId": "2026_12_NO_CIN",
+          "sourceUrl": "https://betq-ai.onrender.com/api/game-evaluation?gameId=2026_12_NO_CIN",
+          "requestStartedAt": "2026-11-29T16:49:29.896Z",
+          "receivedAt": "2026-11-29T16:49:31.156Z",
+          "forecastEvaluatedAt": "2026-11-29T16:49:30.954Z",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "responseSha256": "a01eb4dd472ba37d35d0333a0a79fe9b6c979a65c596cd9442a700b5050f0076",
+          "artifactSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+          "challengerArtifactSha256": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c",
+          "response": {
+            "schema": 1,
+            "gameId": "2026_12_NO_CIN",
+            "evaluatedAt": "2026-11-29T16:49:30.954Z",
+            "use": "RESEARCH_ONLY",
+            "market": {
+              "available": false,
+              "reason": "NO_QUOTE_REQUESTED",
+              "providerCreditsUsed": 0
+            },
+            "injuryAdjusted": false,
+            "weatherAdjusted": false,
+            "verifiedStarters": false,
+            "verifiedBettingEdge": false,
+            "durablyArchived": false,
+            "gradeBaselineChanged": false,
+            "spreadProbability": null,
+            "totalProbability": null,
+            "validUntil": "2026-11-29T16:54:30.652Z",
+            "available": true,
+            "reason": null,
+            "fixture": {
+              "providerGameId": "abbf3917-4feb-11f1-abca-2c54536568a9",
+              "home": "Cincinnati Bengals",
+              "away": "New Orleans Saints",
+              "kickoff": "2026-11-29T18:00:00.000Z",
+              "neutralSite": false,
+              "sourceUrl": "https://www.nfl.com/scores/2026/week-12",
+              "observedAt": "2026-11-29T16:49:30.652Z",
+              "sourcePublishedAt": null,
+              "sourceBodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+            },
+            "baseline": {
+              "available": true,
+              "method": "NFL_ELO_HISTORICAL_OUTCOMES",
+              "modelVersion": "nfl-elo-1",
+              "source": "NFLVERSE_SCHEDULES",
+              "independentOfOdds": true,
+              "homeWinProbability": 0.728155,
+              "awayWinProbability": 0.271845,
+              "homeElo": 1536.6,
+              "awayElo": 1406,
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "throughGameDate": "2026-11-25",
+              "holdoutN": 284,
+              "holdoutBrier": 0.22235,
+              "calibrationEce": 0.053,
+              "injuryAdjusted": false,
+              "weatherAdjusted": false,
+              "verifiedStarters": false,
+              "use": "RESEARCH_ONLY",
+              "venueAssumption": "HOME_SUPPLIED",
+              "venueSourceVerified": false,
+              "completeScheduleCoverageVerified": false,
+              "trainingFinalityIndependentlyVerified": false
+            },
+            "challenger": {
+              "available": true,
+              "modelVersion": "nfl-efficiency-1",
+              "independentOfOdds": true,
+              "status": "UNPROMOTED_CHALLENGER",
+              "researchOnly": true,
+              "automaticSelection": false,
+              "homeWinProbability": 0.750011,
+              "awayWinProbability": 0.249989,
+              "baselineEloProbability": 0.728155,
+              "holdout": {
+                "elo": {
+                  "n": 284,
+                  "brier": 0.22235,
+                  "logLoss": 0.63596,
+                  "accuracy": 0.6585
+                },
+                "challenger": {
+                  "n": 284,
+                  "brier": 0.21935,
+                  "logLoss": 0.62938,
+                  "accuracy": 0.6655
+                },
+                "deltaBrier": 0.003,
+                "confidence95": {
+                  "method": "PAIRED_BOOTSTRAP_2000",
+                  "lower": 0.00026,
+                  "upper": 0.0057,
+                  "mean": 0.003
+                },
+                "weekSensitivity": {
+                  "method": "PAIRED_WEEK_BLOCK_BOOTSTRAP",
+                  "n": 284,
+                  "weeks": 22,
+                  "repeats": 2000,
+                  "meanImprovement": 0.002997,
+                  "limitation": "Within-week resampling only; recurring teams and cross-week dependence remain.",
+                  "available": true,
+                  "lower": -0.00012,
+                  "upper": 0.006138
+                },
+                "referenceSeasonPreviouslyInspected": true
+              },
+              "inputs": {
+                "epaDifferential": 0.1943,
+                "successDifferential": 0.0697,
+                "restDaysDifferential": -1,
+                "homeOffEPA": 0.18447,
+                "homeDefAllowedEPA": 0.05806,
+                "awayOffEPA": -0.08899,
+                "awayDefAllowedEPA": -0.02108,
+                "priorHomeGames": 8,
+                "priorAwayGames": 8
+              },
+              "source": "NFLVERSE_PBP_CC_BY_4_0",
+              "generatedAt": "2026-11-24T20:51:19.653Z",
+              "injuryAdjusted": false,
+              "startingQuarterbackVerified": false,
+              "weatherAdjusted": false
+            },
+            "modelIdentity": {
+              "available": true,
+              "policy": "NFL_ELO_CANONICAL_ARTIFACT_V1",
+              "artifactCanonicalSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+              "modelVersion": "nfl-elo-1",
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "modelLastResultDate": "2026-11-25",
+              "delivery": "DEPLOYMENT_BUNDLED",
+              "authentication": "RUNTIME_HTTPS_ASSERTION_NOT_INDEPENDENT_ATTESTATION",
+              "automaticPromotion": false
+            },
+            "limitations": [
+              "Outcome-only baseline: no quarterback, injury or weather adjustment.",
+              "No current odds or spread/total probabilities.",
+              "Newly evaluated response, not an archived forecast or proven betting edge."
+            ]
+          },
+          "cohort": "MODEL_ONLY_UNQUALIFIED",
+          "marketEvidenceEligible": false,
+          "independentlyAttestedCaptureTime": false,
+          "remoteDurableArchiveConfirmed": false,
+          "qualifiedScoringEligible": false,
+          "verifiedCLV": null,
+          "verifiedROI": null,
+          "limitations": [
+            "Local receipt time and digest are not independent timestamp attestation.",
+            "Publication before kickoff requires separate remote commit verification.",
+            "No market quote, trade, injury adjustment or retrospective replacement of frozen forecasts."
+          ],
+          "id": "50c013f7282550e217c1a84816eb6b35c09f94dbd3e08a3cfe9cf73eba6af164"
+        },
+        "artifactKey": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+        "challengerKey": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c"
+      },
+      "id": "27cd7494f75c4b73c983321c1a9eb8fc9a2de67561fc728bbeffea143310728b"
+    },
+    {
+      "type": "CAPTURED",
+      "gameId": "2026_12_BAL_HOU",
+      "at": "2026-11-29T16:49:31.276Z",
+      "payload": {
+        "reservationId": "a5fb671d472849401e6b18f26a763077af7c164f3aea7e01682bffaaeb0a115d",
+        "record": {
+          "schema": 1,
+          "policy": "BETQ_MODEL_ONLY_CAPTURE_V2",
+          "gameId": "2026_12_BAL_HOU",
+          "sourceUrl": "https://betq-ai.onrender.com/api/game-evaluation?gameId=2026_12_BAL_HOU",
+          "requestStartedAt": "2026-11-29T16:49:31.216Z",
+          "receivedAt": "2026-11-29T16:49:31.276Z",
+          "forecastEvaluatedAt": "2026-11-29T16:49:31.244Z",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "responseSha256": "f377396584a4499241d2e9291d461a294e17eb4cd6770ab0c2e70a02bc15d247",
+          "artifactSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+          "challengerArtifactSha256": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c",
+          "response": {
+            "schema": 1,
+            "gameId": "2026_12_BAL_HOU",
+            "evaluatedAt": "2026-11-29T16:49:31.244Z",
+            "use": "RESEARCH_ONLY",
+            "market": {
+              "available": false,
+              "reason": "NO_QUOTE_REQUESTED",
+              "providerCreditsUsed": 0
+            },
+            "injuryAdjusted": false,
+            "weatherAdjusted": false,
+            "verifiedStarters": false,
+            "verifiedBettingEdge": false,
+            "durablyArchived": false,
+            "gradeBaselineChanged": false,
+            "spreadProbability": null,
+            "totalProbability": null,
+            "validUntil": "2026-11-29T16:54:30.652Z",
+            "available": true,
+            "reason": null,
+            "fixture": {
+              "providerGameId": "abdfc3c2-4feb-11f1-abca-2c54536568a9",
+              "home": "Houston Texans",
+              "away": "Baltimore Ravens",
+              "kickoff": "2026-11-29T18:00:00.000Z",
+              "neutralSite": false,
+              "sourceUrl": "https://www.nfl.com/scores/2026/week-12",
+              "observedAt": "2026-11-29T16:49:30.652Z",
+              "sourcePublishedAt": null,
+              "sourceBodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+            },
+            "baseline": {
+              "available": true,
+              "method": "NFL_ELO_HISTORICAL_OUTCOMES",
+              "modelVersion": "nfl-elo-1",
+              "source": "NFLVERSE_SCHEDULES",
+              "independentOfOdds": true,
+              "homeWinProbability": 0.64953,
+              "awayWinProbability": 0.35047,
+              "homeElo": 1507.8,
+              "awayElo": 1435.4,
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "throughGameDate": "2026-11-25",
+              "holdoutN": 284,
+              "holdoutBrier": 0.22235,
+              "calibrationEce": 0.053,
+              "injuryAdjusted": false,
+              "weatherAdjusted": false,
+              "verifiedStarters": false,
+              "use": "RESEARCH_ONLY",
+              "venueAssumption": "HOME_SUPPLIED",
+              "venueSourceVerified": false,
+              "completeScheduleCoverageVerified": false,
+              "trainingFinalityIndependentlyVerified": false
+            },
+            "challenger": {
+              "available": true,
+              "modelVersion": "nfl-efficiency-1",
+              "independentOfOdds": true,
+              "status": "UNPROMOTED_CHALLENGER",
+              "researchOnly": true,
+              "automaticSelection": false,
+              "homeWinProbability": 0.693949,
+              "awayWinProbability": 0.306051,
+              "baselineEloProbability": 0.64953,
+              "holdout": {
+                "elo": {
+                  "n": 284,
+                  "brier": 0.22235,
+                  "logLoss": 0.63596,
+                  "accuracy": 0.6585
+                },
+                "challenger": {
+                  "n": 284,
+                  "brier": 0.21935,
+                  "logLoss": 0.62938,
+                  "accuracy": 0.6655
+                },
+                "deltaBrier": 0.003,
+                "confidence95": {
+                  "method": "PAIRED_BOOTSTRAP_2000",
+                  "lower": 0.00026,
+                  "upper": 0.0057,
+                  "mean": 0.003
+                },
+                "weekSensitivity": {
+                  "method": "PAIRED_WEEK_BLOCK_BOOTSTRAP",
+                  "n": 284,
+                  "weeks": 22,
+                  "repeats": 2000,
+                  "meanImprovement": 0.002997,
+                  "limitation": "Within-week resampling only; recurring teams and cross-week dependence remain.",
+                  "available": true,
+                  "lower": -0.00012,
+                  "upper": 0.006138
+                },
+                "referenceSeasonPreviouslyInspected": true
+              },
+              "inputs": {
+                "epaDifferential": 0.2601,
+                "successDifferential": 0.092,
+                "restDaysDifferential": 3,
+                "homeOffEPA": 0.06351,
+                "homeDefAllowedEPA": -0.07582,
+                "awayOffEPA": -0.09255,
+                "awayDefAllowedEPA": 0.02827,
+                "priorHomeGames": 8,
+                "priorAwayGames": 8
+              },
+              "source": "NFLVERSE_PBP_CC_BY_4_0",
+              "generatedAt": "2026-11-24T20:51:19.653Z",
+              "injuryAdjusted": false,
+              "startingQuarterbackVerified": false,
+              "weatherAdjusted": false
+            },
+            "modelIdentity": {
+              "available": true,
+              "policy": "NFL_ELO_CANONICAL_ARTIFACT_V1",
+              "artifactCanonicalSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+              "modelVersion": "nfl-elo-1",
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "modelLastResultDate": "2026-11-25",
+              "delivery": "DEPLOYMENT_BUNDLED",
+              "authentication": "RUNTIME_HTTPS_ASSERTION_NOT_INDEPENDENT_ATTESTATION",
+              "automaticPromotion": false
+            },
+            "limitations": [
+              "Outcome-only baseline: no quarterback, injury or weather adjustment.",
+              "No current odds or spread/total probabilities.",
+              "Newly evaluated response, not an archived forecast or proven betting edge."
+            ]
+          },
+          "cohort": "MODEL_ONLY_UNQUALIFIED",
+          "marketEvidenceEligible": false,
+          "independentlyAttestedCaptureTime": false,
+          "remoteDurableArchiveConfirmed": false,
+          "qualifiedScoringEligible": false,
+          "verifiedCLV": null,
+          "verifiedROI": null,
+          "limitations": [
+            "Local receipt time and digest are not independent timestamp attestation.",
+            "Publication before kickoff requires separate remote commit verification.",
+            "No market quote, trade, injury adjustment or retrospective replacement of frozen forecasts."
+          ],
+          "id": "68f9f5a49f3ecd57eb2aa1d4bb002cc8f85eaaf232fec51ad727ad65f033dcba"
+        },
+        "artifactKey": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+        "challengerKey": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c"
+      },
+      "id": "7fd83eb77cff1ee28d9c67540b57776e6e40f8a3ec2e5d31cb0b0a2c0c2adf4c"
+    },
+    {
+      "type": "CAPTURED",
+      "gameId": "2026_12_NYG_IND",
+      "at": "2026-11-29T16:49:31.393Z",
+      "payload": {
+        "reservationId": "300a6f4a69fe817844d767d193af5b41d7605505fde415bf2335af5e5cf1a0cf",
+        "record": {
+          "schema": 1,
+          "policy": "BETQ_MODEL_ONLY_CAPTURE_V2",
+          "gameId": "2026_12_NYG_IND",
+          "sourceUrl": "https://betq-ai.onrender.com/api/game-evaluation?gameId=2026_12_NYG_IND",
+          "requestStartedAt": "2026-11-29T16:49:31.325Z",
+          "receivedAt": "2026-11-29T16:49:31.393Z",
+          "forecastEvaluatedAt": "2026-11-29T16:49:31.371Z",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "responseSha256": "ed94f3802f93a9ce3f6a1f7358bab9ccdba1ef8aeee4bcafa65f073d2d4d4761",
+          "artifactSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+          "challengerArtifactSha256": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c",
+          "response": {
+            "schema": 1,
+            "gameId": "2026_12_NYG_IND",
+            "evaluatedAt": "2026-11-29T16:49:31.371Z",
+            "use": "RESEARCH_ONLY",
+            "market": {
+              "available": false,
+              "reason": "NO_QUOTE_REQUESTED",
+              "providerCreditsUsed": 0
+            },
+            "injuryAdjusted": false,
+            "weatherAdjusted": false,
+            "verifiedStarters": false,
+            "verifiedBettingEdge": false,
+            "durablyArchived": false,
+            "gradeBaselineChanged": false,
+            "spreadProbability": null,
+            "totalProbability": null,
+            "validUntil": "2026-11-29T16:54:30.652Z",
+            "available": true,
+            "reason": null,
+            "fixture": {
+              "providerGameId": "abdfccbb-4feb-11f1-abca-2c54536568a9",
+              "home": "Indianapolis Colts",
+              "away": "New York Giants",
+              "kickoff": "2026-11-29T18:00:00.000Z",
+              "neutralSite": false,
+              "sourceUrl": "https://www.nfl.com/scores/2026/week-12",
+              "observedAt": "2026-11-29T16:49:30.652Z",
+              "sourcePublishedAt": null,
+              "sourceBodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+            },
+            "baseline": {
+              "available": true,
+              "method": "NFL_ELO_HISTORICAL_OUTCOMES",
+              "modelVersion": "nfl-elo-1",
+              "source": "NFLVERSE_SCHEDULES",
+              "independentOfOdds": true,
+              "homeWinProbability": 0.411585,
+              "awayWinProbability": 0.588415,
+              "homeElo": 1396.3,
+              "awayElo": 1477.7,
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "throughGameDate": "2026-11-25",
+              "holdoutN": 284,
+              "holdoutBrier": 0.22235,
+              "calibrationEce": 0.053,
+              "injuryAdjusted": false,
+              "weatherAdjusted": false,
+              "verifiedStarters": false,
+              "use": "RESEARCH_ONLY",
+              "venueAssumption": "HOME_SUPPLIED",
+              "venueSourceVerified": false,
+              "completeScheduleCoverageVerified": false,
+              "trainingFinalityIndependentlyVerified": false
+            },
+            "challenger": {
+              "available": true,
+              "modelVersion": "nfl-efficiency-1",
+              "independentOfOdds": true,
+              "status": "UNPROMOTED_CHALLENGER",
+              "researchOnly": true,
+              "automaticSelection": false,
+              "homeWinProbability": 0.412605,
+              "awayWinProbability": 0.587395,
+              "baselineEloProbability": 0.411585,
+              "holdout": {
+                "elo": {
+                  "n": 284,
+                  "brier": 0.22235,
+                  "logLoss": 0.63596,
+                  "accuracy": 0.6585
+                },
+                "challenger": {
+                  "n": 284,
+                  "brier": 0.21935,
+                  "logLoss": 0.62938,
+                  "accuracy": 0.6655
+                },
+                "deltaBrier": 0.003,
+                "confidence95": {
+                  "method": "PAIRED_BOOTSTRAP_2000",
+                  "lower": 0.00026,
+                  "upper": 0.0057,
+                  "mean": 0.003
+                },
+                "weekSensitivity": {
+                  "method": "PAIRED_WEEK_BLOCK_BOOTSTRAP",
+                  "n": 284,
+                  "weeks": 22,
+                  "repeats": 2000,
+                  "meanImprovement": 0.002997,
+                  "limitation": "Within-week resampling only; recurring teams and cross-week dependence remain.",
+                  "available": true,
+                  "lower": -0.00012,
+                  "upper": 0.006138
+                },
+                "referenceSeasonPreviouslyInspected": true
+              },
+              "inputs": {
+                "epaDifferential": -0.2268,
+                "successDifferential": -0.0177,
+                "restDaysDifferential": 3,
+                "homeOffEPA": -0.19402,
+                "homeDefAllowedEPA": -0.01217,
+                "awayOffEPA": -0.01692,
+                "awayDefAllowedEPA": -0.06183,
+                "priorHomeGames": 8,
+                "priorAwayGames": 8
+              },
+              "source": "NFLVERSE_PBP_CC_BY_4_0",
+              "generatedAt": "2026-11-24T20:51:19.653Z",
+              "injuryAdjusted": false,
+              "startingQuarterbackVerified": false,
+              "weatherAdjusted": false
+            },
+            "modelIdentity": {
+              "available": true,
+              "policy": "NFL_ELO_CANONICAL_ARTIFACT_V1",
+              "artifactCanonicalSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+              "modelVersion": "nfl-elo-1",
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "modelLastResultDate": "2026-11-25",
+              "delivery": "DEPLOYMENT_BUNDLED",
+              "authentication": "RUNTIME_HTTPS_ASSERTION_NOT_INDEPENDENT_ATTESTATION",
+              "automaticPromotion": false
+            },
+            "limitations": [
+              "Outcome-only baseline: no quarterback, injury or weather adjustment.",
+              "No current odds or spread/total probabilities.",
+              "Newly evaluated response, not an archived forecast or proven betting edge."
+            ]
+          },
+          "cohort": "MODEL_ONLY_UNQUALIFIED",
+          "marketEvidenceEligible": false,
+          "independentlyAttestedCaptureTime": false,
+          "remoteDurableArchiveConfirmed": false,
+          "qualifiedScoringEligible": false,
+          "verifiedCLV": null,
+          "verifiedROI": null,
+          "limitations": [
+            "Local receipt time and digest are not independent timestamp attestation.",
+            "Publication before kickoff requires separate remote commit verification.",
+            "No market quote, trade, injury adjustment or retrospective replacement of frozen forecasts."
+          ],
+          "id": "86cc882621caed1120522e516271e32e6d5e189265284270ed2339b093573462"
+        },
+        "artifactKey": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+        "challengerKey": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c"
+      },
+      "id": "399eb3c9c6aafb544e835161c88b2d3a62cc34f2fe1bf147a468600494e8549e"
+    },
+    {
+      "type": "CAPTURED",
+      "gameId": "2026_12_NYJ_MIA",
+      "at": "2026-11-29T16:49:31.522Z",
+      "payload": {
+        "reservationId": "a38c70ca73982f7e63ac0a320b0b093e19c70ef15a6bcb3ee473a59fd3f51b15",
+        "record": {
+          "schema": 1,
+          "policy": "BETQ_MODEL_ONLY_CAPTURE_V2",
+          "gameId": "2026_12_NYJ_MIA",
+          "sourceUrl": "https://betq-ai.onrender.com/api/game-evaluation?gameId=2026_12_NYJ_MIA",
+          "requestStartedAt": "2026-11-29T16:49:31.445Z",
+          "receivedAt": "2026-11-29T16:49:31.522Z",
+          "forecastEvaluatedAt": "2026-11-29T16:49:31.497Z",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "responseSha256": "5e48de38bd6d8fe1e9d14fc780b24b4d21bd45de61be695198f3d58acb3bab4d",
+          "artifactSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+          "challengerArtifactSha256": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c",
+          "response": {
+            "schema": 1,
+            "gameId": "2026_12_NYJ_MIA",
+            "evaluatedAt": "2026-11-29T16:49:31.497Z",
+            "use": "RESEARCH_ONLY",
+            "market": {
+              "available": false,
+              "reason": "NO_QUOTE_REQUESTED",
+              "providerCreditsUsed": 0
+            },
+            "injuryAdjusted": false,
+            "weatherAdjusted": false,
+            "verifiedStarters": false,
+            "verifiedBettingEdge": false,
+            "durablyArchived": false,
+            "gradeBaselineChanged": false,
+            "spreadProbability": null,
+            "totalProbability": null,
+            "validUntil": "2026-11-29T16:54:30.652Z",
+            "available": true,
+            "reason": null,
+            "fixture": {
+              "providerGameId": "abdfd040-4feb-11f1-abca-2c54536568a9",
+              "home": "Miami Dolphins",
+              "away": "New York Jets",
+              "kickoff": "2026-11-29T18:00:00.000Z",
+              "neutralSite": false,
+              "sourceUrl": "https://www.nfl.com/scores/2026/week-12",
+              "observedAt": "2026-11-29T16:49:30.652Z",
+              "sourcePublishedAt": null,
+              "sourceBodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+            },
+            "baseline": {
+              "available": true,
+              "method": "NFL_ELO_HISTORICAL_OUTCOMES",
+              "modelVersion": "nfl-elo-1",
+              "source": "NFLVERSE_SCHEDULES",
+              "independentOfOdds": true,
+              "homeWinProbability": 0.547887,
+              "awayWinProbability": 0.452113,
+              "homeElo": 1365.8,
+              "awayElo": 1360.4,
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "throughGameDate": "2026-11-25",
+              "holdoutN": 284,
+              "holdoutBrier": 0.22235,
+              "calibrationEce": 0.053,
+              "injuryAdjusted": false,
+              "weatherAdjusted": false,
+              "verifiedStarters": false,
+              "use": "RESEARCH_ONLY",
+              "venueAssumption": "HOME_SUPPLIED",
+              "venueSourceVerified": false,
+              "completeScheduleCoverageVerified": false,
+              "trainingFinalityIndependentlyVerified": false
+            },
+            "challenger": {
+              "available": true,
+              "modelVersion": "nfl-efficiency-1",
+              "independentOfOdds": true,
+              "status": "UNPROMOTED_CHALLENGER",
+              "researchOnly": true,
+              "automaticSelection": false,
+              "homeWinProbability": 0.502805,
+              "awayWinProbability": 0.497195,
+              "baselineEloProbability": 0.547887,
+              "holdout": {
+                "elo": {
+                  "n": 284,
+                  "brier": 0.22235,
+                  "logLoss": 0.63596,
+                  "accuracy": 0.6585
+                },
+                "challenger": {
+                  "n": 284,
+                  "brier": 0.21935,
+                  "logLoss": 0.62938,
+                  "accuracy": 0.6655
+                },
+                "deltaBrier": 0.003,
+                "confidence95": {
+                  "method": "PAIRED_BOOTSTRAP_2000",
+                  "lower": 0.00026,
+                  "upper": 0.0057,
+                  "mean": 0.003
+                },
+                "weekSensitivity": {
+                  "method": "PAIRED_WEEK_BLOCK_BOOTSTRAP",
+                  "n": 284,
+                  "weeks": 22,
+                  "repeats": 2000,
+                  "meanImprovement": 0.002997,
+                  "limitation": "Within-week resampling only; recurring teams and cross-week dependence remain.",
+                  "available": true,
+                  "lower": -0.00012,
+                  "upper": 0.006138
+                },
+                "referenceSeasonPreviouslyInspected": true
+              },
+              "inputs": {
+                "epaDifferential": -0.0065,
+                "successDifferential": -0.1005,
+                "restDaysDifferential": 0,
+                "homeOffEPA": -0.12145,
+                "homeDefAllowedEPA": 0.00072,
+                "awayOffEPA": 0.01533,
+                "awayDefAllowedEPA": 0.13097,
+                "priorHomeGames": 8,
+                "priorAwayGames": 8
+              },
+              "source": "NFLVERSE_PBP_CC_BY_4_0",
+              "generatedAt": "2026-11-24T20:51:19.653Z",
+              "injuryAdjusted": false,
+              "startingQuarterbackVerified": false,
+              "weatherAdjusted": false
+            },
+            "modelIdentity": {
+              "available": true,
+              "policy": "NFL_ELO_CANONICAL_ARTIFACT_V1",
+              "artifactCanonicalSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+              "modelVersion": "nfl-elo-1",
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "modelLastResultDate": "2026-11-25",
+              "delivery": "DEPLOYMENT_BUNDLED",
+              "authentication": "RUNTIME_HTTPS_ASSERTION_NOT_INDEPENDENT_ATTESTATION",
+              "automaticPromotion": false
+            },
+            "limitations": [
+              "Outcome-only baseline: no quarterback, injury or weather adjustment.",
+              "No current odds or spread/total probabilities.",
+              "Newly evaluated response, not an archived forecast or proven betting edge."
+            ]
+          },
+          "cohort": "MODEL_ONLY_UNQUALIFIED",
+          "marketEvidenceEligible": false,
+          "independentlyAttestedCaptureTime": false,
+          "remoteDurableArchiveConfirmed": false,
+          "qualifiedScoringEligible": false,
+          "verifiedCLV": null,
+          "verifiedROI": null,
+          "limitations": [
+            "Local receipt time and digest are not independent timestamp attestation.",
+            "Publication before kickoff requires separate remote commit verification.",
+            "No market quote, trade, injury adjustment or retrospective replacement of frozen forecasts."
+          ],
+          "id": "a66c5e8e5b8d2706aa879388a0c17ea9335d1b8231037384516ee799464cfe56"
+        },
+        "artifactKey": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+        "challengerKey": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c"
+      },
+      "id": "3f5b9ec198987cf6be794cdb3d11697082cd148f54fdf405cf396b2900b87069"
+    },
+    {
+      "type": "CAPTURED",
+      "gameId": "2026_12_ATL_MIN",
+      "at": "2026-11-29T16:49:31.649Z",
+      "payload": {
+        "reservationId": "2199efb7e73c0101ab3629e6df6c13c59bd2509959bf079e1b059819343a5286",
+        "record": {
+          "schema": 1,
+          "policy": "BETQ_MODEL_ONLY_CAPTURE_V2",
+          "gameId": "2026_12_ATL_MIN",
+          "sourceUrl": "https://betq-ai.onrender.com/api/game-evaluation?gameId=2026_12_ATL_MIN",
+          "requestStartedAt": "2026-11-29T16:49:31.574Z",
+          "receivedAt": "2026-11-29T16:49:31.649Z",
+          "forecastEvaluatedAt": "2026-11-29T16:49:31.620Z",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "responseSha256": "74f67c639feb77c5a3aa2cb31e0c4b1cc13f5e4d50ce8258b0941cd85e2a77cf",
+          "artifactSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+          "challengerArtifactSha256": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c",
+          "response": {
+            "schema": 1,
+            "gameId": "2026_12_ATL_MIN",
+            "evaluatedAt": "2026-11-29T16:49:31.620Z",
+            "use": "RESEARCH_ONLY",
+            "market": {
+              "available": false,
+              "reason": "NO_QUOTE_REQUESTED",
+              "providerCreditsUsed": 0
+            },
+            "injuryAdjusted": false,
+            "weatherAdjusted": false,
+            "verifiedStarters": false,
+            "verifiedBettingEdge": false,
+            "durablyArchived": false,
+            "gradeBaselineChanged": false,
+            "spreadProbability": null,
+            "totalProbability": null,
+            "validUntil": "2026-11-29T16:54:30.652Z",
+            "available": true,
+            "reason": null,
+            "fixture": {
+              "providerGameId": "abdfd363-4feb-11f1-abca-2c54536568a9",
+              "home": "Minnesota Vikings",
+              "away": "Atlanta Falcons",
+              "kickoff": "2026-11-29T18:00:00.000Z",
+              "neutralSite": false,
+              "sourceUrl": "https://www.nfl.com/scores/2026/week-12",
+              "observedAt": "2026-11-29T16:49:30.652Z",
+              "sourcePublishedAt": null,
+              "sourceBodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+            },
+            "baseline": {
+              "available": true,
+              "method": "NFL_ELO_HISTORICAL_OUTCOMES",
+              "modelVersion": "nfl-elo-1",
+              "source": "NFLVERSE_SCHEDULES",
+              "independentOfOdds": true,
+              "homeWinProbability": 0.760079,
+              "awayWinProbability": 0.239921,
+              "homeElo": 1587.3,
+              "awayElo": 1430.2,
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "throughGameDate": "2026-11-25",
+              "holdoutN": 284,
+              "holdoutBrier": 0.22235,
+              "calibrationEce": 0.053,
+              "injuryAdjusted": false,
+              "weatherAdjusted": false,
+              "verifiedStarters": false,
+              "use": "RESEARCH_ONLY",
+              "venueAssumption": "HOME_SUPPLIED",
+              "venueSourceVerified": false,
+              "completeScheduleCoverageVerified": false,
+              "trainingFinalityIndependentlyVerified": false
+            },
+            "challenger": {
+              "available": true,
+              "modelVersion": "nfl-efficiency-1",
+              "independentOfOdds": true,
+              "status": "UNPROMOTED_CHALLENGER",
+              "researchOnly": true,
+              "automaticSelection": false,
+              "homeWinProbability": 0.758712,
+              "awayWinProbability": 0.241288,
+              "baselineEloProbability": 0.760079,
+              "holdout": {
+                "elo": {
+                  "n": 284,
+                  "brier": 0.22235,
+                  "logLoss": 0.63596,
+                  "accuracy": 0.6585
+                },
+                "challenger": {
+                  "n": 284,
+                  "brier": 0.21935,
+                  "logLoss": 0.62938,
+                  "accuracy": 0.6655
+                },
+                "deltaBrier": 0.003,
+                "confidence95": {
+                  "method": "PAIRED_BOOTSTRAP_2000",
+                  "lower": 0.00026,
+                  "upper": 0.0057,
+                  "mean": 0.003
+                },
+                "weekSensitivity": {
+                  "method": "PAIRED_WEEK_BLOCK_BOOTSTRAP",
+                  "n": 284,
+                  "weeks": 22,
+                  "repeats": 2000,
+                  "meanImprovement": 0.002997,
+                  "limitation": "Within-week resampling only; recurring teams and cross-week dependence remain.",
+                  "available": true,
+                  "lower": -0.00012,
+                  "upper": 0.006138
+                },
+                "referenceSeasonPreviouslyInspected": true
+              },
+              "inputs": {
+                "epaDifferential": 0.038,
+                "successDifferential": 0.0425,
+                "restDaysDifferential": -7,
+                "homeOffEPA": -0.13719,
+                "homeDefAllowedEPA": -0.03039,
+                "awayOffEPA": -0.07501,
+                "awayDefAllowedEPA": 0.06982,
+                "priorHomeGames": 8,
+                "priorAwayGames": 8
+              },
+              "source": "NFLVERSE_PBP_CC_BY_4_0",
+              "generatedAt": "2026-11-24T20:51:19.653Z",
+              "injuryAdjusted": false,
+              "startingQuarterbackVerified": false,
+              "weatherAdjusted": false
+            },
+            "modelIdentity": {
+              "available": true,
+              "policy": "NFL_ELO_CANONICAL_ARTIFACT_V1",
+              "artifactCanonicalSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+              "modelVersion": "nfl-elo-1",
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "modelLastResultDate": "2026-11-25",
+              "delivery": "DEPLOYMENT_BUNDLED",
+              "authentication": "RUNTIME_HTTPS_ASSERTION_NOT_INDEPENDENT_ATTESTATION",
+              "automaticPromotion": false
+            },
+            "limitations": [
+              "Outcome-only baseline: no quarterback, injury or weather adjustment.",
+              "No current odds or spread/total probabilities.",
+              "Newly evaluated response, not an archived forecast or proven betting edge."
+            ]
+          },
+          "cohort": "MODEL_ONLY_UNQUALIFIED",
+          "marketEvidenceEligible": false,
+          "independentlyAttestedCaptureTime": false,
+          "remoteDurableArchiveConfirmed": false,
+          "qualifiedScoringEligible": false,
+          "verifiedCLV": null,
+          "verifiedROI": null,
+          "limitations": [
+            "Local receipt time and digest are not independent timestamp attestation.",
+            "Publication before kickoff requires separate remote commit verification.",
+            "No market quote, trade, injury adjustment or retrospective replacement of frozen forecasts."
+          ],
+          "id": "9fa346e0831648f98a8346f41de32d6ce3c4d810a290f40c603442ef3a3751ba"
+        },
+        "artifactKey": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+        "challengerKey": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c"
+      },
+      "id": "21386b6d886aa3e442fade2fbb08d15b6040d42fcb8a4a870e1b5fbaf6ccc25a"
+    },
+    {
+      "type": "CAPTURED",
+      "gameId": "2026_12_TEN_JAX",
+      "at": "2026-11-29T16:49:31.770Z",
+      "payload": {
+        "reservationId": "86dc6784cda3672003e8af9d1b2caefae7d57eff5cdbb06cdf773e87152a1793",
+        "record": {
+          "schema": 1,
+          "policy": "BETQ_MODEL_ONLY_CAPTURE_V2",
+          "gameId": "2026_12_TEN_JAX",
+          "sourceUrl": "https://betq-ai.onrender.com/api/game-evaluation?gameId=2026_12_TEN_JAX",
+          "requestStartedAt": "2026-11-29T16:49:31.703Z",
+          "receivedAt": "2026-11-29T16:49:31.770Z",
+          "forecastEvaluatedAt": "2026-11-29T16:49:31.747Z",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "responseSha256": "3cb3deb8b2af41440ce8bd49e9af861d21aa4243e26cded25e289e419f0cc5c5",
+          "artifactSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+          "challengerArtifactSha256": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c",
+          "response": {
+            "schema": 1,
+            "gameId": "2026_12_TEN_JAX",
+            "evaluatedAt": "2026-11-29T16:49:31.747Z",
+            "use": "RESEARCH_ONLY",
+            "market": {
+              "available": false,
+              "reason": "NO_QUOTE_REQUESTED",
+              "providerCreditsUsed": 0
+            },
+            "injuryAdjusted": false,
+            "weatherAdjusted": false,
+            "verifiedStarters": false,
+            "verifiedBettingEdge": false,
+            "durablyArchived": false,
+            "gradeBaselineChanged": false,
+            "spreadProbability": null,
+            "totalProbability": null,
+            "validUntil": "2026-11-29T16:54:30.652Z",
+            "available": true,
+            "reason": null,
+            "fixture": {
+              "providerGameId": "abdfd663-4feb-11f1-abca-2c54536568a9",
+              "home": "Jacksonville Jaguars",
+              "away": "Tennessee Titans",
+              "kickoff": "2026-11-29T18:00:00.000Z",
+              "neutralSite": false,
+              "sourceUrl": "https://www.nfl.com/scores/2026/week-12",
+              "observedAt": "2026-11-29T16:49:30.652Z",
+              "sourcePublishedAt": null,
+              "sourceBodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+            },
+            "baseline": {
+              "available": true,
+              "method": "NFL_ELO_HISTORICAL_OUTCOMES",
+              "modelVersion": "nfl-elo-1",
+              "source": "NFLVERSE_SCHEDULES",
+              "independentOfOdds": true,
+              "homeWinProbability": 0.874582,
+              "awayWinProbability": 0.125418,
+              "homeElo": 1580.4,
+              "awayElo": 1298.7,
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "throughGameDate": "2026-11-25",
+              "holdoutN": 284,
+              "holdoutBrier": 0.22235,
+              "calibrationEce": 0.053,
+              "injuryAdjusted": false,
+              "weatherAdjusted": false,
+              "verifiedStarters": false,
+              "use": "RESEARCH_ONLY",
+              "venueAssumption": "HOME_SUPPLIED",
+              "venueSourceVerified": false,
+              "completeScheduleCoverageVerified": false,
+              "trainingFinalityIndependentlyVerified": false
+            },
+            "challenger": {
+              "available": true,
+              "modelVersion": "nfl-efficiency-1",
+              "independentOfOdds": true,
+              "status": "UNPROMOTED_CHALLENGER",
+              "researchOnly": true,
+              "automaticSelection": false,
+              "homeWinProbability": 0.901495,
+              "awayWinProbability": 0.098505,
+              "baselineEloProbability": 0.874582,
+              "holdout": {
+                "elo": {
+                  "n": 284,
+                  "brier": 0.22235,
+                  "logLoss": 0.63596,
+                  "accuracy": 0.6585
+                },
+                "challenger": {
+                  "n": 284,
+                  "brier": 0.21935,
+                  "logLoss": 0.62938,
+                  "accuracy": 0.6655
+                },
+                "deltaBrier": 0.003,
+                "confidence95": {
+                  "method": "PAIRED_BOOTSTRAP_2000",
+                  "lower": 0.00026,
+                  "upper": 0.0057,
+                  "mean": 0.003
+                },
+                "weekSensitivity": {
+                  "method": "PAIRED_WEEK_BLOCK_BOOTSTRAP",
+                  "n": 284,
+                  "weeks": 22,
+                  "repeats": 2000,
+                  "meanImprovement": 0.002997,
+                  "limitation": "Within-week resampling only; recurring teams and cross-week dependence remain.",
+                  "available": true,
+                  "lower": -0.00012,
+                  "upper": 0.006138
+                },
+                "referenceSeasonPreviouslyInspected": true
+              },
+              "inputs": {
+                "epaDifferential": 0.4333,
+                "successDifferential": 0.151,
+                "restDaysDifferential": 0,
+                "homeOffEPA": 0.09145,
+                "homeDefAllowedEPA": -0.13078,
+                "awayOffEPA": -0.0368,
+                "awayDefAllowedEPA": 0.17424,
+                "priorHomeGames": 8,
+                "priorAwayGames": 8
+              },
+              "source": "NFLVERSE_PBP_CC_BY_4_0",
+              "generatedAt": "2026-11-24T20:51:19.653Z",
+              "injuryAdjusted": false,
+              "startingQuarterbackVerified": false,
+              "weatherAdjusted": false
+            },
+            "modelIdentity": {
+              "available": true,
+              "policy": "NFL_ELO_CANONICAL_ARTIFACT_V1",
+              "artifactCanonicalSha256": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+              "modelVersion": "nfl-elo-1",
+              "modelBuiltAt": "2026-11-26T20:10:08.508Z",
+              "modelLastResultDate": "2026-11-25",
+              "delivery": "DEPLOYMENT_BUNDLED",
+              "authentication": "RUNTIME_HTTPS_ASSERTION_NOT_INDEPENDENT_ATTESTATION",
+              "automaticPromotion": false
+            },
+            "limitations": [
+              "Outcome-only baseline: no quarterback, injury or weather adjustment.",
+              "No current odds or spread/total probabilities.",
+              "Newly evaluated response, not an archived forecast or proven betting edge."
+            ]
+          },
+          "cohort": "MODEL_ONLY_UNQUALIFIED",
+          "marketEvidenceEligible": false,
+          "independentlyAttestedCaptureTime": false,
+          "remoteDurableArchiveConfirmed": false,
+          "qualifiedScoringEligible": false,
+          "verifiedCLV": null,
+          "verifiedROI": null,
+          "limitations": [
+            "Local receipt time and digest are not independent timestamp attestation.",
+            "Publication before kickoff requires separate remote commit verification.",
+            "No market quote, trade, injury adjustment or retrospective replacement of frozen forecasts."
+          ],
+          "id": "c901190fc59b7e12ea5721885a7d28c13cb3da1f84bd5e6cf55b200a297b05d7"
+        },
+        "artifactKey": "cc8a3c9c4388d03265dcf0e61bebeadc7cdf2d19fafc8845fa1d5d8d80437839",
+        "challengerKey": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c"
+      },
+      "id": "415d6baa16fac7350da27f64e865b68509e029b3ffe37037e440616f2f1c22d5"
     }
   ]
 }
