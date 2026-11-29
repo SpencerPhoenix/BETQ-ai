@@ -6132,6 +6132,238 @@
         "phase": "SETTLEMENT"
       },
       "id": "19b5af0e4bff17edb1383f0744d7cc66c43ff0ea5391bf1c59a6fbc6c7542eb3"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-11-29T16:49:11.429Z",
+      "payload": {
+        "runKey": "46286114247.1",
+        "failedWeeks": [],
+        "phase": "STARTED"
+      },
+      "id": "f07ed07652ff0670941510077a722e1f1a6e7b7da4d1d416bb5019c939ee2917"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-11-29T16:49:25.280Z",
+      "payload": {
+        "runKey": "46286114247.1",
+        "failedWeeks": []
+      },
+      "id": "1f6a436ba494363a830bef038bb5dff04772dd82be41cbdf9d679e2eadd9ea69"
+    },
+    {
+      "type": "RESERVED",
+      "gameId": "2026_12_NO_CIN",
+      "at": "2026-11-29T16:49:25.280Z",
+      "payload": {
+        "runKey": "46286114247.1",
+        "game": {
+          "gameId": "2026_12_NO_CIN",
+          "providerGameId": "abbf3917-4feb-11f1-abca-2c54536568a9",
+          "season": 2026,
+          "week": 12,
+          "home": "CIN",
+          "away": "NO",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "gameDate": "2026-11-29",
+          "neutralSite": false,
+          "scheduleStatus": "SCHEDULED",
+          "summaryPhase": "PREGAME",
+          "summaryQuarter": "Q1",
+          "summaryState": "PRESENT",
+          "final": false,
+          "homeScore": null,
+          "awayScore": null
+        },
+        "source": {
+          "url": "https://www.nfl.com/scores/2026/week-12",
+          "observedAt": "2026-11-29T16:49:11.714Z",
+          "bodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+        }
+      },
+      "id": "388bac8ff74bd22207becf141ddf795260e1fe3f1c00c3a01cbf08c303ad0da4"
+    },
+    {
+      "type": "RESERVED",
+      "gameId": "2026_12_BAL_HOU",
+      "at": "2026-11-29T16:49:25.280Z",
+      "payload": {
+        "runKey": "46286114247.1",
+        "game": {
+          "gameId": "2026_12_BAL_HOU",
+          "providerGameId": "abdfc3c2-4feb-11f1-abca-2c54536568a9",
+          "season": 2026,
+          "week": 12,
+          "home": "HOU",
+          "away": "BAL",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "gameDate": "2026-11-29",
+          "neutralSite": false,
+          "scheduleStatus": "SCHEDULED",
+          "summaryPhase": "PREGAME",
+          "summaryQuarter": "Q1",
+          "summaryState": "PRESENT",
+          "final": false,
+          "homeScore": null,
+          "awayScore": null
+        },
+        "source": {
+          "url": "https://www.nfl.com/scores/2026/week-12",
+          "observedAt": "2026-11-29T16:49:11.714Z",
+          "bodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+        }
+      },
+      "id": "a5fb671d472849401e6b18f26a763077af7c164f3aea7e01682bffaaeb0a115d"
+    },
+    {
+      "type": "RESERVED",
+      "gameId": "2026_12_NYG_IND",
+      "at": "2026-11-29T16:49:25.280Z",
+      "payload": {
+        "runKey": "46286114247.1",
+        "game": {
+          "gameId": "2026_12_NYG_IND",
+          "providerGameId": "abdfccbb-4feb-11f1-abca-2c54536568a9",
+          "season": 2026,
+          "week": 12,
+          "home": "IND",
+          "away": "NYG",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "gameDate": "2026-11-29",
+          "neutralSite": false,
+          "scheduleStatus": "SCHEDULED",
+          "summaryPhase": "PREGAME",
+          "summaryQuarter": "Q1",
+          "summaryState": "PRESENT",
+          "final": false,
+          "homeScore": null,
+          "awayScore": null
+        },
+        "source": {
+          "url": "https://www.nfl.com/scores/2026/week-12",
+          "observedAt": "2026-11-29T16:49:11.714Z",
+          "bodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+        }
+      },
+      "id": "300a6f4a69fe817844d767d193af5b41d7605505fde415bf2335af5e5cf1a0cf"
+    },
+    {
+      "type": "RESERVED",
+      "gameId": "2026_12_NYJ_MIA",
+      "at": "2026-11-29T16:49:25.280Z",
+      "payload": {
+        "runKey": "46286114247.1",
+        "game": {
+          "gameId": "2026_12_NYJ_MIA",
+          "providerGameId": "abdfd040-4feb-11f1-abca-2c54536568a9",
+          "season": 2026,
+          "week": 12,
+          "home": "MIA",
+          "away": "NYJ",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "gameDate": "2026-11-29",
+          "neutralSite": false,
+          "scheduleStatus": "SCHEDULED",
+          "summaryPhase": "PREGAME",
+          "summaryQuarter": "Q1",
+          "summaryState": "PRESENT",
+          "final": false,
+          "homeScore": null,
+          "awayScore": null
+        },
+        "source": {
+          "url": "https://www.nfl.com/scores/2026/week-12",
+          "observedAt": "2026-11-29T16:49:11.714Z",
+          "bodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+        }
+      },
+      "id": "a38c70ca73982f7e63ac0a320b0b093e19c70ef15a6bcb3ee473a59fd3f51b15"
+    },
+    {
+      "type": "RESERVED",
+      "gameId": "2026_12_ATL_MIN",
+      "at": "2026-11-29T16:49:25.280Z",
+      "payload": {
+        "runKey": "46286114247.1",
+        "game": {
+          "gameId": "2026_12_ATL_MIN",
+          "providerGameId": "abdfd363-4feb-11f1-abca-2c54536568a9",
+          "season": 2026,
+          "week": 12,
+          "home": "MIN",
+          "away": "ATL",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "gameDate": "2026-11-29",
+          "neutralSite": false,
+          "scheduleStatus": "SCHEDULED",
+          "summaryPhase": "PREGAME",
+          "summaryQuarter": "Q1",
+          "summaryState": "PRESENT",
+          "final": false,
+          "homeScore": null,
+          "awayScore": null
+        },
+        "source": {
+          "url": "https://www.nfl.com/scores/2026/week-12",
+          "observedAt": "2026-11-29T16:49:11.714Z",
+          "bodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+        }
+      },
+      "id": "2199efb7e73c0101ab3629e6df6c13c59bd2509959bf079e1b059819343a5286"
+    },
+    {
+      "type": "RESERVED",
+      "gameId": "2026_12_TEN_JAX",
+      "at": "2026-11-29T16:49:25.280Z",
+      "payload": {
+        "runKey": "46286114247.1",
+        "game": {
+          "gameId": "2026_12_TEN_JAX",
+          "providerGameId": "abdfd663-4feb-11f1-abca-2c54536568a9",
+          "season": 2026,
+          "week": 12,
+          "home": "JAX",
+          "away": "TEN",
+          "kickoff": "2026-11-29T18:00:00.000Z",
+          "gameDate": "2026-11-29",
+          "neutralSite": false,
+          "scheduleStatus": "SCHEDULED",
+          "summaryPhase": "PREGAME",
+          "summaryQuarter": "Q1",
+          "summaryState": "PRESENT",
+          "final": false,
+          "homeScore": null,
+          "awayScore": null
+        },
+        "source": {
+          "url": "https://www.nfl.com/scores/2026/week-12",
+          "observedAt": "2026-11-29T16:49:11.714Z",
+          "bodySha256": "258defb30deafc27ed1121c63aa1044c84ea212f18d0eb31a7d98e48766d9042"
+        }
+      },
+      "id": "86dc6784cda3672003e8af9d1b2caefae7d57eff5cdbb06cdf773e87152a1793"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-11-29T16:49:25.311Z",
+      "payload": {
+        "runKey": "46286114247.1",
+        "failedWeeks": [],
+        "productionCompatible": true,
+        "productionHealth": {
+          "compatible": true,
+          "reason": null,
+          "httpStatus": 200
+        },
+        "finalSourceAvailable": null,
+        "resultConflicts": [],
+        "scopeLimited": false
+      },
+      "id": "c5f2aa8c6540b50cf1507c1acfb0abb2c81719cef1d71d918e71e604ea1976ab"
     }
   ]
 }
