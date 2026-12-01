@@ -29,7 +29,7 @@ const writers = [...manualWriters, ...Object.keys(writerSchedules)];
 // or API-write changes that a text search for `git push` cannot classify.
 const readOnlyBaseline = {
   // Reviewed P0 read-only GitHub ledger probe, no paid provider calls or publication.
-  'p0-live-readiness': 'b16e066d758faa97b919e595c9684f3ee0efea6d3b0d00953adfdd9cae264966',
+  'p0-live-readiness': 'ddbb3513073bf17a9ac540e04354d19bba7964430cb0ababa00fcd80b8a68cfa',
   // Manual fixed-endpoint, quota-free observation; no data publication or ledger writes.
   'odds-quota-diagnostic': '4224b9912059092720da1ac79d7067af5ded4c1c91a2db4b7b6c8e6c9e7e092b',
   'injury-coverage-audit': 'ae17baafa47b9f8b0b94de1702eaf2e89954b8cf20d7b337571710cb1d3d955e',
