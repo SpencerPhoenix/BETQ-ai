@@ -49,6 +49,6 @@ test('403 diagnostic is sanitized',async()=>{
  });
 });
 test('sanitizer refuses malicious request metadata',()=>{
- const result=sanitizedHttp({status:403,headers:new Headers({'x-github-request-id':'bad\n value'})});
+ const result=sanitizedHttp({status:403,headers:{get:()=> 'bad\n value'}});
  assert.equal(result.requestId,null);
 });
