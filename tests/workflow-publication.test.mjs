@@ -120,7 +120,7 @@ test('Every main writer is guarded before checkout and cannot publish a feature-
     assert.ok(writers.includes(stem), `${name}: unreviewed writer workflow`);
     assertWriterEvents(text, name, writerSchedules[stem]);
     const jobs = text.split(/^jobs:\n/m)[1]?.split(/^  [a-zA-Z0-9_-]+:\n/m).filter(section => section.trim()) || [];
-    assert.equal(jobs.length, name==='model-only-scheduled'?2:1, `${name}: review additional writer jobs`);
+    assert.equal(jobs.length, stem==='model-only-scheduled'?2:1, `${name}: review additional writer jobs`);
     for (const job of jobs) {
       assert.match(job, /^    if: github.ref == 'refs\/heads\/main'\n/m, name);
       assert.ok(job.indexOf("if: github.ref == 'refs/heads/main'") < job.indexOf('actions/checkout@'), name);
