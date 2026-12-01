@@ -1,0 +1,25 @@
+name: BETQ P0 live read-only readiness probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: betq-p0-readonly-probe
+  cancel-in-progress: false
+jobs:
+  read-only-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline read-client tests (no network)
+        run: node --test test/p0-live-readiness.test.mjs
+      - name: Authenticated public GitHub ledger read (no writes or odds)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/p0-live-readiness.mjs
