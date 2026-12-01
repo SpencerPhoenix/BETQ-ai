@@ -21,9 +21,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - name: Offline read-client tests (no network)
-        run: node --test test/p0-live-readiness.test.mjs
+          node-version: '26'
+          check-latest: true
+      - name: Reproducible locked dependency installation
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Offline read-client tests through isolated launcher
+        run: node scripts/run-tests.mjs test/p0-live-readiness.test.mjs
       - name: Authenticated public GitHub ledger read (no writes or odds)
         env:
           GITHUB_TOKEN: ${{ github.token }}
