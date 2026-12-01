@@ -11,7 +11,7 @@ export async function diagnose({fetchImpl=fetch,clock=Date.now,weeks=[11,12],sea
   if(!whitelist.has(host))throw Error('UNEXPECTED_HOST');
   const t=clock();
   try{
-   const response=await fetchImpl(url,{...opts,credentials:'omit',redirect:'error'});
+   const response=await fetchImpl(url,{...opts,credentials:'omit',redirect:opts.redirect??'follow'});
    calls.push({host,path:new URL(url).pathname,method:'GET',status:response.status,contentType:response.headers.get('content-type')?.split(';')[0]??null,elapsedMs:Math.max(0,clock()-t)});
    return response;
   }catch(e){calls.push({host,path:new URL(url).pathname,method:'GET',status:null,error:safeError(e),elapsedMs:Math.max(0,clock()-t)});throw e;}
