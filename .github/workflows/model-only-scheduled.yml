@@ -13,7 +13,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  readiness:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      BETQ_MODEL_ONLY_RELEASE_SHA: ${{ vars.BETQ_MODEL_ONLY_RELEASE_SHA }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify release binding and fetch ledger without write permission
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          P0_LEDGER_EXPORT_DIR: ${{ runner.temp }}/betq-preflight
+        run: |
+          test "${#BETQ_MODEL_ONLY_RELEASE_SHA}" -eq 40
+          node scripts/p0-live-readiness.mjs
+      - name: Transfer exact verified ledger to publishing job
+        uses: actions/upload-artifact@v4
+        with:
+          name: betq-p0-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/betq-preflight/
+          retention-days: 1
+          if-no-files-found: error
   model-only:
+    needs: readiness
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -47,8 +79,19 @@ jobs:
         with:
           node-version: '26'
           check-latest: true
-      - name: Fetch exact prior one-file evidence branch without publisher credentials
-        run: node scripts/publish-model-only-ledger.mjs prepare "$LEDGER_PATH"
+      - name: Download verified preflight ledger
+        uses: actions/download-artifact@v4
+        with:
+          name: betq-p0-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/betq-model-only
+      - name: Checkout exact workflow source for artifact verification only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: p0-current
+          persist-credentials: false
+      - name: Verify cached bytes, release pin, and freshness before reserving
+        run: node p0-current/scripts/p0-verify-readiness.mjs "$RUNNER_TEMP/betq-model-only"
       - name: Reserve official fixtures before any model capture
         run: node scripts/run-model-only-cycle.mjs reserve "$LEDGER_PATH"
       - name: Publish reservations with fast-forward and exact byte readback
