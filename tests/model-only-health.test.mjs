@@ -112,7 +112,7 @@ test('settlement comes after readback and is not reachable from the reservation 
  assert.ok(workflow.indexOf('run-model-only-cycle.mjs settle')<workflow.indexOf('publish-model-only-ledger.mjs settle'));
  assert.match(workflow,/steps\.release-control\.outputs\.separate_settlement == 'true'/);
  const cycle=await readFile(new URL('../scripts/run-model-only-cycle.mjs',import.meta.url),'utf8');
- assert.ok(cycle.indexOf("}else if(mode==='settle'){")<cycle.indexOf('await fetch(NFLVERSE_SCHEDULE'));
+ assert.ok(cycle.indexOf("}else if(mode==='settle'){")<cycle.indexOf('await fetchFinalScheduleCsv(NFLVERSE_SCHEDULE'));
  assert.match(cycle,/if\(hasOfficialFinal\)\{/);
 });
 

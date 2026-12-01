@@ -6,6 +6,7 @@ on:
       - 'scripts/p0-live-readiness.mjs'
       - 'test/p0-live-readiness.test.mjs'
       - '.github/workflows/p0-live-readiness.yml'
+      - 'scripts/diagnose-model-final-sources.mjs'
 permissions:
   contents: read
 concurrency:
@@ -37,3 +38,5 @@ jobs:
         env:
           BETQ_MODEL_ONLY_RELEASE_SHA: ${{ vars.BETQ_MODEL_ONLY_RELEASE_SHA }}
         run: node scripts/p0-verify-readiness.mjs "$RUNNER_TEMP/betq-preflight"
+      - name: Diagnose official and nflverse final-source reachability (no odds)
+        run: node scripts/diagnose-model-final-sources.mjs

@@ -3,7 +3,8 @@
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';import {fileURLToPath} from 'node:url';import {createHash} from 'node:crypto';
 import {createOfficialGameFeed,discoveryWeeks,gameScope} from '../src/on-demand-game.mjs';
-import {readBoundedText} from '../src/integrity.mjs';import {parseCsv,cleanGames} from '../src/nfl-elo.mjs';
+import {readBoundedText} from '../src/integrity.mjs';
+import {retryUnavailableOfficialWeeks,fetchFinalScheduleCsv} from '../src/model-final-source-retry.mjs';import {parseCsv,cleanGames} from '../src/nfl-elo.mjs';
 import {projectModelOnlyResponse} from '../src/model-only-projection.mjs';
 import {inspectModelOnlyHealth} from '../src/model-only-health.mjs';
 import {describeModelOnlyRelease} from '../src/model-delivery.mjs';
@@ -38,9 +39,12 @@ if(mode==='reserve'){
  const due=ledger.events.filter(e=>e.type==='RESERVED'&&custodied.has(e.gameId)&&e.payload.game.season===season&&
   Date.parse(e.payload.game.kickoff)<cutoff&&cutoff-Date.parse(e.payload.game.kickoff)<14*86400000);
  const eligibleIds=new Set(due.map(e=>e.gameId)),weeks=new Set(due.map(e=>e.payload.game.week));
- const feed=createOfficialGameFeed(),reads=await Promise.all([...weeks].sort((a,b)=>b-a).slice(0,6).map(week=>feed.getWeek(season,week)));
+ const feed=createOfficialGameFeed(),initialReads=await Promise.all([...weeks].sort((a,b)=>b-a).slice(0,6).map(async week=>({week,...await feed.getWeek(season,week)})));
+ const recovery=await retryUnavailableOfficialWeeks(initialReads,{season,createFeed:createOfficialGameFeed});
+ const reads=recovery.reads;
  const receipts=reads.filter(r=>r.available).map(r=>r.receipt);
  const resultConflicts=[];let finalSourceAvailable=reads.some(r=>!r.available)||weeks.size>6?false:null;
+ let secondSourceOutcome='NOT_REQUIRED',secondSourceAttempts=0;
  const hasOfficialFinal=receipts.some(receipt=>receipt.games.some(game=>game.final&&eligibleIds.has(game.gameId)));
  // Record an official withdrawal even if the second source is down or unnecessary.
  for(const receipt of receipts)for(const game of receipt.games)
@@ -48,8 +52,10 @@ if(mode==='reserve'){
    resultConflicts.push({gameId:game.gameId,reason:'OFFICIAL_FINAL_STATE_WITHDRAWN'});
  if(hasOfficialFinal){
   try{
-   const response=await fetch(NFLVERSE_SCHEDULE,{credentials:'omit',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('PUBLIC_SCHEDULE_UNAVAILABLE');
-   const csv=await readBoundedText(response,12000000),receivedAt=new Date().toISOString(),hash=createHash('sha256').update(csv).digest('hex');
+   const source=await fetchFinalScheduleCsv(NFLVERSE_SCHEDULE);
+   secondSourceAttempts=source.attempts;secondSourceOutcome=source.available?'AVAILABLE':source.reason;
+   if(!source.available)throw Error('PUBLIC_SCHEDULE_UNAVAILABLE');
+   const csv=source.csv,receivedAt=new Date().toISOString(),hash=createHash('sha256').update(csv).digest('hex');
    const rawGames=parseCsv(csv),games=cleanGames(rawGames,{today:receivedAt.slice(0,10)});
    const rowCounts=new Map();for(const r of rawGames)if(eligibleIds.has(r.game_id))rowCounts.set(r.game_id,(rowCounts.get(r.game_id)??0)+1);
    if(finalSourceAvailable!==false)finalSourceAvailable=true;
@@ -62,10 +68,13 @@ if(mode==='reserve'){
     const candidate=structuredClone(ledger);ledgerEvent(candidate,'FINAL',game.gameId,{officialGame:game,officialSource:{url:receipt.sourceUrl,observedAt:receipt.observedAt,bodySha256:receipt.sourceBodySha256},nflverse:{url:NFLVERSE_SCHEDULE,bodySha256:hash,receivedAt,gameId:game.gameId,date:source[0].date,home:source[0].home,away:source[0].away,homeScore:source[0].homeScore,awayScore:source[0].awayScore}},clock());
     try{assertLedgerAppend(ledger,candidate);ledger=candidate;}catch{resultConflicts.push({gameId:game.gameId,reason:'FINAL_IDENTITY_OR_KICKOFF_CONFLICT'});}
    }
-  }catch{finalSourceAvailable=false;}
+  }catch{finalSourceAvailable=false;if(secondSourceOutcome==='AVAILABLE')secondSourceOutcome='PARSE_OR_RECONCILIATION_ERROR';}
  }
  for(const c of resultConflicts){const latest=ledger.events.filter(e=>e.gameId===c.gameId&&['RESULT_CONFLICT','FINAL'].includes(e.type)).at(-1);if(latest?.type!=='RESULT_CONFLICT'||latest.payload.reason!==c.reason)ledgerEvent(ledger,'RESULT_CONFLICT',c.gameId,{reason:c.reason},clock());}
- ledgerEvent(ledger,'RUN',null,{...prior,phase:'SETTLEMENT',finalSourceAvailable,resultConflicts},clock());
+ ledgerEvent(ledger,'RUN',null,{...prior,phase:'SETTLEMENT',finalSourceAvailable,resultConflicts,
+   sourceRecovery:{retriedOfficialWeeks:recovery.attemptedWeeks,recoveredOfficialWeeks:recovery.recoveredWeeks,
+     unavailableOfficialWeeks:recovery.stillUnavailableWeeks,secondSourceRequested:hasOfficialFinal,
+     secondSourceOutcome,secondSourceAttempts}},clock());
 }else{
  const proof=JSON.parse(await readFile(path+'.publication-checkpoint.json','utf8')),bytes=await readFile(path);
  if(!/^[a-f0-9]{40}$/.test(proof.sha||'')||proof.reservationContentSha256!==createHash('sha256').update(bytes).digest('hex')||!Number.isFinite(Date.parse(proof.reservationServerDate))||clock()-Date.parse(proof.reservationServerDate)>120000||Date.parse(proof.reservationServerDate)>clock()+1500)throw Error('RESERVATION_REMOTE_READBACK_REQUIRED');
