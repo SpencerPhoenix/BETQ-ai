@@ -30,4 +30,10 @@ jobs:
       - name: Authenticated public GitHub ledger read (no writes or odds)
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          BETQ_MODEL_ONLY_RELEASE_SHA: ${{ vars.BETQ_MODEL_ONLY_RELEASE_SHA }}
+          P0_LEDGER_EXPORT_DIR: ${{ runner.temp }}/betq-preflight
         run: node scripts/p0-live-readiness.mjs
+      - name: Verify live cross-job handoff against release pin
+        env:
+          BETQ_MODEL_ONLY_RELEASE_SHA: ${{ vars.BETQ_MODEL_ONLY_RELEASE_SHA }}
+        run: node scripts/p0-verify-readiness.mjs "$RUNNER_TEMP/betq-preflight"

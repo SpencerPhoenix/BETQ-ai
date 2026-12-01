@@ -29,7 +29,7 @@ const writers = [...manualWriters, ...Object.keys(writerSchedules)];
 // or API-write changes that a text search for `git push` cannot classify.
 const readOnlyBaseline = {
   // Reviewed P0 read-only GitHub ledger probe, no paid provider calls or publication.
-  'p0-live-readiness': 'b16e066d758faa97b919e595c9684f3ee0efea6d3b0d00953adfdd9cae264966',
+  'p0-live-readiness': 'ddbb3513073bf17a9ac540e04354d19bba7964430cb0ababa00fcd80b8a68cfa',
   // Manual fixed-endpoint, quota-free observation; no data publication or ledger writes.
   'odds-quota-diagnostic': '4224b9912059092720da1ac79d7067af5ded4c1c91a2db4b7b6c8e6c9e7e092b',
   'injury-coverage-audit': 'ae17baafa47b9f8b0b94de1702eaf2e89954b8cf20d7b337571710cb1d3d955e',
@@ -120,7 +120,7 @@ test('Every main writer is guarded before checkout and cannot publish a feature-
     assert.ok(writers.includes(stem), `${name}: unreviewed writer workflow`);
     assertWriterEvents(text, name, writerSchedules[stem]);
     const jobs = text.split(/^jobs:\n/m)[1]?.split(/^  [a-zA-Z0-9_-]+:\n/m).filter(section => section.trim()) || [];
-    assert.equal(jobs.length, 1, `${name}: review additional writer jobs`);
+    assert.equal(jobs.length, stem==='model-only-scheduled'?2:1, `${name}: review additional writer jobs`);
     for (const job of jobs) {
       assert.match(job, /^    if: github.ref == 'refs\/heads\/main'\n/m, name);
       assert.ok(job.indexOf("if: github.ref == 'refs/heads/main'") < job.indexOf('actions/checkout@'), name);
@@ -257,8 +257,13 @@ test('Model-only schedule publishes only a reserved ledger, with isolated creden
  assert.match(text,/persist-credentials: false/);
  const steps=text.split(/^      - /m);
  const tokenSteps=steps.filter(s=>s.includes('GITHUB_TOKEN:'));
- assert.equal(tokenSteps.length,3);
- assert.deepEqual(tokenSteps.map(step=>step.match(/run: node scripts\/publish-model-only-ledger\.mjs (reserve|final|settle)\b/)?.[1]),['reserve','final','settle']);
+ assert.equal(tokenSteps.length,4);
+ assert.deepEqual(tokenSteps.slice(1).map(step=>step.match(/run: node scripts\/publish-model-only-ledger\.mjs (reserve|final|settle)\b/)?.[1]),['reserve','final','settle']);
+ assert.match(text,/readiness:\n    if: github.ref == 'refs\/heads\/main'/);
+ assert.match(text,/permissions:\n      contents: read/);
+ assert.match(text,/needs: readiness/);
+ assert.match(text,/actions\/download-artifact@v4/);
+ assert.match(text,/p0-verify-readiness\.mjs/);
  assert.ok(text.indexOf('publish-model-only-ledger.mjs reserve')<text.indexOf('run-model-only-cycle.mjs capture'));
  assert.match(text,/if: always\(\)/);assert.match(text,/actions\/upload-artifact@v4/);
  const publisher=await readFile(new URL('../scripts/publish-model-only-ledger.mjs',import.meta.url),'utf8');

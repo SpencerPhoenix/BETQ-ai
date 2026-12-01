@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {verifyReadiness} from '../scripts/p0-verify-readiness.mjs';
 import {emptyModelLedger} from '../src/scheduled-model-ledger.mjs';
 import {createReadClient,probeLedger,sanitizedHttp} from '../scripts/p0-live-readiness.mjs';
 
@@ -51,4 +55,36 @@ test('403 diagnostic is sanitized',async()=>{
 test('sanitizer refuses malicious request metadata',()=>{
  const result=sanitizedHttp({status:403,headers:{get:()=> 'bad\n value'}});
  assert.equal(result.requestId,null);
+});
+
+test('verified read-only artifact transfers exact bytes and sealed checkpoint',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'betq-p0-'));
+ const release='f'.repeat(40);
+ const old=process.env.BETQ_MODEL_ONLY_RELEASE_SHA;
+ try{
+  process.env.BETQ_MODEL_ONLY_RELEASE_SHA=release;
+  const result=await probeLedger({token:'test-token',fetchImpl:mock().fetchImpl,exportDir:dir});
+  const found=await verifyReadiness(dir,{expectedRelease:release,now:Date.now()});
+  assert.equal(found.headSha,result.headSha);
+  assert.equal((await readFile(join(dir,'ledger.json'))).toString('utf8'),ledgerText);
+  assert.equal(found.sha256,result.ledgerSha256);
+  await assert.rejects(verifyReadiness(dir,{expectedRelease:'e'.repeat(40)}),/P0_PREFLIGHT_RELEASE_MISMATCH/);
+  await writeFile(join(dir,'ledger.json'),ledgerText+' ');
+  await assert.rejects(verifyReadiness(dir,{expectedRelease:release}),/P0_PREFLIGHT_DIGEST_MISMATCH/);
+ }finally{
+  if(old===undefined)delete process.env.BETQ_MODEL_ONLY_RELEASE_SHA;else process.env.BETQ_MODEL_ONLY_RELEASE_SHA=old;
+  await rm(dir,{recursive:true,force:true});
+ }
+});
+test('cross-job preflight expires rather than admitting stale data',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'betq-p0-'));
+ const release='f'.repeat(40),old=process.env.BETQ_MODEL_ONLY_RELEASE_SHA;
+ try{
+  process.env.BETQ_MODEL_ONLY_RELEASE_SHA=release;
+  await probeLedger({token:'test-token',fetchImpl:mock().fetchImpl,exportDir:dir});
+  await assert.rejects(verifyReadiness(dir,{expectedRelease:release,now:Date.now()+13*60*1000}),/P0_PREFLIGHT_TOO_OLD/);
+ }finally{
+  if(old===undefined)delete process.env.BETQ_MODEL_ONLY_RELEASE_SHA;else process.env.BETQ_MODEL_ONLY_RELEASE_SHA=old;
+  await rm(dir,{recursive:true,force:true});
+ }
 });

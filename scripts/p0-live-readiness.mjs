@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /** P0 live read-only readiness probe. No odds, no model capture, no publication. */
 import {createHash} from 'node:crypto';
-import {writeFile} from 'node:fs/promises';
+import {writeFile,mkdir} from 'node:fs/promises';
+import {join} from 'node:path';
 import {validateModelLedger} from '../src/scheduled-model-ledger.mjs';
 
 export const BRANCH='evidence/model-only-scheduled';
@@ -27,7 +28,7 @@ export function createReadClient({token,fetchImpl=fetch}={}){
   return JSON.parse(new TextDecoder().decode(bytes));
  };
 }
-export async function probeLedger({token,fetchImpl=fetch,at=new Date().toISOString()}={}){
+export async function probeLedger({token,fetchImpl=fetch,at=new Date().toISOString(),exportDir=null}={}){
  const get=createReadClient({token,fetchImpl});
  const ref=await get('/git/ref/heads/'+BRANCH);
  const head=ref?.object?.sha;
@@ -50,13 +51,21 @@ export async function probeLedger({token,fetchImpl=fetch,at=new Date().toISOStri
  if(second?.object?.sha!==head)fail('READ_HEAD_CHANGED');
  const sha256=createHash('sha256').update(bytes).digest('hex');
  if(!SHA64.test(sha256))fail('READ_DIGEST_INVALID');
+ if(exportDir){
+  // Keep the exact verified bytes; the downstream publisher independently verifies the branch head.
+  await mkdir(exportDir,{recursive:true});
+  const ledgerPath=join(exportDir,'ledger.json');
+  await writeFile(ledgerPath,bytes,{flag:'wx',mode:0o600});
+  await writeFile(ledgerPath+'.publication-checkpoint.json',JSON.stringify({repository:'SpencerPhoenix/BETQ-ai',branch:BRANCH,sha:head}),{flag:'wx',mode:0o600});
+  await writeFile(join(exportDir,'readiness-manifest.json'),JSON.stringify({schema:1,sourceCommit:head,ledgerSha256:sha256,bytes:bytes.length,checkedAt:at,releaseSha:process.env.BETQ_MODEL_ONLY_RELEASE_SHA||null})+'\n',{flag:'wx',mode:0o600});
+ }
  const counts={events:ledger.events.length,artifacts:Object.keys(ledger.artifacts).length,custody:ledger.events.filter(x=>x.type==='CUSTODY').length,finals:ledger.events.filter(x=>x.type==='FINAL').length};
  return {schema:1,stage:'READ_ONLY_PREFLIGHT',checkedAt:at,branch:BRANCH,headSha:head,ledgerSha256:sha256,...counts,headStable:true,readOnly:true,marketRequests:0,publicationPerformed:false,productionChanged:false};
 }
 export async function main(env=process.env){
  if(env.GITHUB_REPOSITORY!=='SpencerPhoenix/BETQ-ai')fail('REPOSITORY_MISMATCH');
  try{
-  const result=await probeLedger({token:env.GITHUB_TOKEN});
+  const result=await probeLedger({token:env.GITHUB_TOKEN,exportDir:env.P0_LEDGER_EXPORT_DIR||null});
   if(env.GITHUB_STEP_SUMMARY)await writeFile(env.GITHUB_STEP_SUMMARY,'### BETQ P0 live read-only probe\n\n'+Object.entries(result).map(([k,v])=>'- '+k+': '+v).join('\n')+'\n',{flag:'a'});
   console.log(JSON.stringify(result));return result;
  }catch(error){
