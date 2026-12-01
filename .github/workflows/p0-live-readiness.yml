@@ -1,6 +1,11 @@
 name: BETQ P0 live read-only readiness probe
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/p0-live-readiness.mjs'
+      - 'test/p0-live-readiness.test.mjs'
+      - '.github/workflows/p0-live-readiness.yml'
 permissions:
   contents: read
 concurrency:
