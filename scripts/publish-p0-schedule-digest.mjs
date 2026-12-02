@@ -9,13 +9,12 @@ const validHash=s=>/^[a-f0-9]{64}$/.test(s);
 export async function prepareDigest(directory,{runId,runAttempt}={}){
  const dir=resolve(directory),snapshot=await readFile(join(dir,'schedule.json')),
   sums=await readFile(join(dir,'SHA256SUMS.txt'),'utf8'),receipt=JSON.parse(await readFile(join(dir,'receipt.json'),'utf8'));
- if(!/^\d+\s+/.test('0 1'))throw Error('UNREACHABLE'); // no dynamic shell parsing
  if(sums!==sha256(snapshot)+'  schedule.json\n'||!validHash(receipt.upstreamBodySha256)||receipt.snapshotSha256!==sha256(snapshot))throw Error('P0_DIGEST_ARTIFACT_MISMATCH');
  const obj=JSON.parse(snapshot.toString('utf8')),date=receipt.utcDay;
  if(!/^20\d{2}-\d{2}-\d{2}$/.test(date)||obj.capturedAt.slice(0,10)!==date||obj.kind!=='BETQ_NFLVERSE_SCHEDULE_VINTAGE_V1'||obj.source?.bodySha256!==receipt.upstreamBodySha256||
   obj.games?.length!==receipt.fixtureCount||!Array.isArray(obj.games)||obj.games.length<100||!validHash(receipt.snapshotSha256))throw Error('P0_DIGEST_RECEIPT_INVALID');
  if(!/^\d+$/.test(String(runId))||!/^\d+$/.test(String(runAttempt)))throw Error('P0_DIGEST_RUN_ID_INVALID');
- return {path:'2026/'+date.slice(5,7)+'/'+date.slice(8,10)+'-nflverse.json',
+ return {path:date.slice(0,4)+'/'+date.slice(5,7)+'/'+date.slice(8,10)+'-nflverse.json',
   receipt:{schema:1,kind:'P0_LICENSED_SCHEDULE_DIGEST_V1',utcDay:date,observedAt:obj.capturedAt,
    snapshotSha256:receipt.snapshotSha256,upstreamBodySha256:receipt.upstreamBodySha256,
    githubRunId:Number(runId),runAttempt:Number(runAttempt),season:obj.season,fixtureCount:receipt.fixtureCount,
