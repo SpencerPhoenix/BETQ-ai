@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "kind": "BETQ_P0_DAILY_SCHEDULE_DIGEST_V1",
+  "utcDay": "2026-12-02",
+  "observedAt": "2026-12-02T02:47:50.532Z",
+  "source": "NFL.com weekly page observation (retrospective digest of existing artifact)",
+  "sourceTermsStatus": "REVIEW_REQUIRED_NO_FURTHER_AUTOMATED_PULL_UNTIL_APPROVED",
+  "snapshotJsonSha256": "3c202203fe267188a588d8cdad493b813c67fe1e280ec53d97472573c0d0b9c4",
+  "githubActionsArtifactZipSha256": "c894e6cf4d815feecbfde90ef467c5c7dad136266e3225b7756935ddafd7013d",
+  "githubRunId": 46797723933,
+  "artifactId": 15564337725,
+  "sourceCount": 15,
+  "sourceFailures": [
+    16,
+    17,
+    18
+  ],
+  "nearTermComplete": true,
+  "sourcePublicationTimeVerified": false,
+  "independentExternalTimestamp": false,
+  "recordType": "SOURCE_OBSERVATION_ONLY",
+  "paidOddsRequests": 0
+}
