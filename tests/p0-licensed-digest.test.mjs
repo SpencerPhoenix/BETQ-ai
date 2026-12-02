@@ -8,8 +8,8 @@ import {prepareDigest,publishDigest} from '../scripts/publish-p0-schedule-digest
 
 const header='game_id,season,game_type,week,gameday,gametime,away_team,home_team,away_score,home_score,location';
 const csv=()=>header+'\n'+Array.from({length:100},(_,i)=>{
- const week=1+Math.floor(i/6),away=i%2?'KC':'LA',home=i%2?'LA':'KC';
- return ['2026_'+String(week).padStart(2,'0')+'_'+away+'_'+home+'_'+i,2026,'REG',week,'2026-12-03','20:15',away,home,'','','Home'].join(',');
+ const week=1+Math.floor(i/6),pairs=[['KC','LA'],['LA','KC'],['BUF','NYJ'],['NYJ','BUF'],['NO','CHI'],['CHI','NO']], [away,home]=pairs[i%6];
+ return ['2026_'+String(week).padStart(2,'0')+'_'+away+'_'+home,2026,'REG',week,'2026-12-03','20:15',away,home,'','','Home'].join(',');
 }).join('\n')+'\n';
 test('non-approved schedule source is not contacted; nflverse CSV only, zero paid calls',async()=>{
  const calls=[];
