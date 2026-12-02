@@ -45,10 +45,11 @@ export function reconcileFixtureCoverage({receipts,ledger,season,weeks,asOf,sour
   if(revised){captureState='FAILED_VERIFICATION';reason='KICKOFF_REVISED_REQUIRES_REVIEW';}
   const scheduleState=game.scheduleStatus==='CANCELED'?'VOID':revised?'WINDOW_REVISED':game.scheduleStatus==='POSTPONED'?'POSTPONED':'SCHEDULED';
   const eligible=scheduleState==='SCHEDULED'&&now>=deadline;
-  rows.push({gameId:id,providerGameId:game.providerGameId,ledgerGameId:ev.length?id:null,week:receipt.week,home:game.home,away:game.away,kickoff:game.kickoff,sourceObservedAt:receipt.observedAt,sourceBodySha256:receipt.sourceBodySha256??null,priorKickoff,scheduleState,captureState,reason,deadlinePassed:now>=deadline,eligible,qualifiedCustody:eligible&&captureState==='CUSTODY_CONFIRMED'});
+  const postPolicyEligible=eligible&&deadline>=Date.parse(ledger.createdAt);
+  rows.push({gameId:id,providerGameId:game.providerGameId,ledgerGameId:ev.length?id:null,week:receipt.week,home:game.home,away:game.away,kickoff:game.kickoff,sourceObservedAt:receipt.observedAt,sourceBodySha256:receipt.sourceBodySha256??null,priorKickoff,scheduleState,captureState,reason,deadlinePassed:now>=deadline,eligible,postPolicyEligible,qualifiedCustody:eligible&&captureState==='CUSTODY_CONFIRMED'});
  }
  rows.sort((a,b)=>a.kickoff.localeCompare(b.kickoff)||a.gameId.localeCompare(b.gameId));
- const expected=rows.filter(x=>x.eligible),captured=expected.filter(x=>x.qualifiedCustody);
+ const expected=rows.filter(x=>x.eligible),postPolicy=rows.filter(x=>x.postPolicyEligible),captured=postPolicy.filter(x=>x.qualifiedCustody);
  const missingWeeks=weeks.filter(x=>!weeksSeen.has(x));
  const inventoryComplete=missingWeeks.length===0&&!sourceFailures.length;
  const sourceQualified=inventoryComplete&&rows.length>0;
@@ -56,8 +57,9 @@ export function reconcileFixtureCoverage({receipts,ledger,season,weeks,asOf,sour
  const unresolved=rows.filter(r=>r.deadlinePassed&&!r.qualifiedCustody&&r.scheduleState==='SCHEDULED');
  return {schema:1,policy:'P0_READ_ONLY_FIXTURE_INVENTORY_V1',season,weeks:[...weeks].sort((a,b)=>a-b),generatedAt:asOf,
   inventoryComplete:inventoryComplete&&orphanLedger.length===0,missingWeeks,sourceFailures,orphanLedger,
-  expectedFixtures:rows.length,deadlinePassedEligible:expected.length,custodyConfirmed:captured.length,
-  captureCoverage:sourceQualified&&expected.length>0?captured.length/expected.length:null,
+  expectedFixtures:rows.length,deadlinePassedEligible:expected.length,prePolicyEligible:expected.length-postPolicy.length,
+  postPolicyEligible:postPolicy.length,custodyConfirmed:captured.length,
+  captureCoverage:sourceQualified&&postPolicy.length>0?captured.length/postPolicy.length:null,
   coverageInterpretation:'CURRENT_OFFICIAL_OBSERVATION_ONLY_NOT_AS_OF_HISTORICAL_CERTIFICATION',
   noWagering:true,paidRequests:0,ledgerModified:false,rows,unresolved};
 }
