@@ -7,6 +7,9 @@ on:
       - 'test/p0-live-readiness.test.mjs'
       - '.github/workflows/p0-live-readiness.yml'
       - 'scripts/diagnose-model-final-sources.mjs'
+      - 'scripts/report-p0-fixture-coverage.mjs'
+      - 'src/p0-fixture-coverage.mjs'
+      - 'tests/p0-fixture-coverage.test.mjs'
 permissions:
   contents: read
 concurrency:
@@ -40,3 +43,5 @@ jobs:
         run: node scripts/p0-verify-readiness.mjs "$RUNNER_TEMP/betq-preflight"
       - name: Diagnose official and nflverse final-source reachability (no odds)
         run: node scripts/diagnose-model-final-sources.mjs
+      - name: Reconcile official fixture coverage against frozen ledger (read-only)
+        run: node scripts/report-p0-fixture-coverage.mjs
