@@ -17,7 +17,7 @@ const schedules = {
   'update-injuries': ['24 10 * * *'],
   'update-depth-context': ['17 8,18 * * *']
 };
-const auditSchedules = {'retained-evidence-audit': ['53 */6 * * *'], 'injury-coverage-audit': ['40 12 * * *']};
+const auditSchedules = {'retained-evidence-audit': ['53 */6 * * *'], 'injury-coverage-audit': ['40 12 * * *'], 'p0-live-readiness': ['12 8 * * *']};
 // New schedule explicitly reviewed for isolated model-only custody, not market collection.
 const modelOnlySchedules = {'model-only-scheduled': ['7,22,37,52 * * * *']};
 // User-requested durable descriptive finals use a separate evidence-only branch.
@@ -29,7 +29,7 @@ const writers = [...manualWriters, ...Object.keys(writerSchedules)];
 // or API-write changes that a text search for `git push` cannot classify.
 const readOnlyBaseline = {
   // Reviewed P0 read-only GitHub ledger probe, no paid provider calls or publication.
-  'p0-live-readiness': '4cfcf956f72b1bd84248cec35c1eceb0d349214fd1a6c216807d6b7f96eb408c',
+  'p0-live-readiness': '94579ff3ec515d3b09c8c6045d100ac3ca81d6c00cb1c0a303292a2965b8eaeb',
   // Manual fixed-endpoint, quota-free observation; no data publication or ledger writes.
   'odds-quota-diagnostic': '4224b9912059092720da1ac79d7067af5ded4c1c91a2db4b7b6c8e6c9e7e092b',
   'injury-coverage-audit': 'ae17baafa47b9f8b0b94de1702eaf2e89954b8cf20d7b337571710cb1d3d955e',
