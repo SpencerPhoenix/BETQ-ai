@@ -17,19 +17,20 @@ const schedules = {
   'update-injuries': ['24 10 * * *'],
   'update-depth-context': ['17 8,18 * * *']
 };
-const auditSchedules = {'retained-evidence-audit': ['53 */6 * * *'], 'injury-coverage-audit': ['40 12 * * *'], 'p0-live-readiness': ['12 8 * * *']};
+const auditSchedules = {'retained-evidence-audit': ['53 */6 * * *'], 'injury-coverage-audit': ['40 12 * * *']};
 // New schedule explicitly reviewed for isolated model-only custody, not market collection.
 const modelOnlySchedules = {'model-only-scheduled': ['7,22,37,52 * * * *']};
 // User-requested durable descriptive finals use a separate evidence-only branch.
 const officialResultSchedules = {'official-results': ['17 * * * *']};
-const writerSchedules = {...schedules,...modelOnlySchedules,...officialResultSchedules};
+const scheduleDigestSchedules = {'p0-licensed-schedule-digest': ['12 8 * * *']};
+const writerSchedules = {...schedules,...modelOnlySchedules,...officialResultSchedules,...scheduleDigestSchedules};
 const writers = [...manualWriters, ...Object.keys(writerSchedules)];
 // Existing workflows retain reviewed PR16 hashes; the read-only audit and offline browser CI amendment have their own reviewed hashes.
 // Pinning their complete definitions also catches inline/job-level permission
 // or API-write changes that a text search for `git push` cannot classify.
 const readOnlyBaseline = {
   // Reviewed P0 read-only GitHub ledger probe, no paid provider calls or publication.
-  'p0-live-readiness': '94579ff3ec515d3b09c8c6045d100ac3ca81d6c00cb1c0a303292a2965b8eaeb',
+  'p0-live-readiness': '4d8c9ada424db1ca1cd71332357b8e6207b9efc63e139fef9cdb7525b7815572',
   // Manual fixed-endpoint, quota-free observation; no data publication or ledger writes.
   'odds-quota-diagnostic': '4224b9912059092720da1ac79d7067af5ded4c1c91a2db4b7b6c8e6c9e7e092b',
   'injury-coverage-audit': 'ae17baafa47b9f8b0b94de1702eaf2e89954b8cf20d7b337571710cb1d3d955e',
@@ -120,7 +121,7 @@ test('Every main writer is guarded before checkout and cannot publish a feature-
     assert.ok(writers.includes(stem), `${name}: unreviewed writer workflow`);
     assertWriterEvents(text, name, writerSchedules[stem]);
     const jobs = text.split(/^jobs:\n/m)[1]?.split(/^  [a-zA-Z0-9_-]+:\n/m).filter(section => section.trim()) || [];
-    assert.equal(jobs.length, stem==='model-only-scheduled'?2:1, `${name}: review additional writer jobs`);
+    assert.equal(jobs.length, ['model-only-scheduled','p0-licensed-schedule-digest'].includes(stem)?2:1, `${name}: review additional writer jobs`);
     for (const job of jobs) {
       assert.match(job, /^    if: github.ref == 'refs\/heads\/main'\n/m, name);
       assert.ok(job.indexOf("if: github.ref == 'refs/heads/main'") < job.indexOf('actions/checkout@'), name);
