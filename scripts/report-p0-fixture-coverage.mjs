@@ -17,7 +17,7 @@ for(const week of weeks){
 }
 const report=reconcileFixtureCoverage({receipts,ledger,season,weeks,asOf:new Date().toISOString(),sourceFailures});
 console.log(JSON.stringify({schema:report.schema,season,weeks,inventoryComplete:report.inventoryComplete,
- expectedFixtures:report.expectedFixtures,deadlinePassedEligible:report.deadlinePassedEligible,
+ expectedFixtures:report.expectedFixtures,deadlinePassedEligible:report.deadlinePassedEligible,prePolicyEligible:report.prePolicyEligible,postPolicyEligible:report.postPolicyEligible,
  custodyConfirmed:report.custodyConfirmed,captureCoverage:report.captureCoverage,
  missingWeeks:report.missingWeeks,sourceFailures:report.sourceFailures,orphanLedger:report.orphanLedger,
  unresolved:report.unresolved.map(x=>({gameId:x.gameId,captureState:x.captureState,reason:x.reason})),
