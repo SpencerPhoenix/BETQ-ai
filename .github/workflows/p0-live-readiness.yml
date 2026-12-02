@@ -1,6 +1,8 @@
 name: BETQ P0 live read-only readiness probe
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '12 8 * * *'
   pull_request:
     paths:
       - 'scripts/p0-live-readiness.mjs'
@@ -8,6 +10,7 @@ on:
       - '.github/workflows/p0-live-readiness.yml'
       - 'scripts/diagnose-model-final-sources.mjs'
       - 'scripts/report-p0-fixture-coverage.mjs'
+      - 'scripts/snapshot-official-schedule.mjs'
       - 'src/p0-fixture-coverage.mjs'
       - 'tests/p0-fixture-coverage.test.mjs'
 permissions:
@@ -18,7 +21,7 @@ concurrency:
 jobs:
   read-only-probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,3 +48,15 @@ jobs:
         run: node scripts/diagnose-model-final-sources.mjs
       - name: Reconcile official fixture coverage against frozen ledger (read-only)
         run: node scripts/report-p0-fixture-coverage.mjs
+      - name: Capture today's UTC official schedule vintage (all 18 weeks; no odds)
+        env:
+          P0_SNAPSHOT_DIR: ${{ runner.temp }}/p0-daily-snapshot
+        run: node scripts/snapshot-official-schedule.mjs
+      - name: Preserve schedule vintage and failure receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: betq-p0-official-schedule-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p0-daily-snapshot/
+          retention-days: 90
+          if-no-files-found: warn
