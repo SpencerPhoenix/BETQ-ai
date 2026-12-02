@@ -3,9 +3,9 @@
   "season": 2026,
   "source": "NFLVERSE_DEPTH_CHARTS",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv.gz",
-  "sourceLoadAt": "2026-11-30T07:01:16.000Z",
-  "collectedAt": "2026-11-30T21:30:26.598Z",
-  "sourceSha256": "ab8252991260f9683c542ceaeb86a068c7101e9af6f9e4862a1ec8829b24c5e7",
+  "sourceLoadAt": "2026-12-01T07:01:09.000Z",
+  "collectedAt": "2026-12-02T05:54:23.732Z",
+  "sourceSha256": "5e486ffdf49776d9ef5c94bbe1d0f2a803b38e26148ea5f441dc3a78e44ff727",
   "teams": {
     "ARI": {
       "player": "Carson Beck",
@@ -36,8 +36,8 @@
       "playerId": "3915511"
     },
     "CLE": {
-      "player": "Deshaun Watson",
-      "playerId": "3122840"
+      "player": "Shedeur Sanders",
+      "playerId": "4432762"
     },
     "DAL": {
       "player": "Dak Prescott",
