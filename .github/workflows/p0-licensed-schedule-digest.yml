@@ -1,0 +1,64 @@
+name: BETQ P0 licensed daily schedule digest
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '12 8 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: betq-p0-licensed-daily-source-digest
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Observe CC-BY nflverse schedule release without any GitHub write credentials
+        env:
+          P0_SNAPSHOT_DIR: ${{ runner.temp }}/p0-daily-snapshot
+        run: node scripts/snapshot-nflverse-schedule.mjs
+      - name: Preserve exact snapshot and SHA-256 in run-specific artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: betq-p0-licensed-schedule-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p0-daily-snapshot/
+          retention-days: 90
+          if-no-files-found: error
+  publish:
+    needs: snapshot
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Download exact read-only snapshot artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: betq-p0-licensed-schedule-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p0-daily-snapshot
+      - name: Commit digest to dedicated evidence branch; no ledger changes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          P0_SNAPSHOT_DIR: ${{ runner.temp }}/p0-daily-snapshot
+        run: node scripts/publish-p0-schedule-digest.mjs

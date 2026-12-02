@@ -1,8 +1,6 @@
 name: BETQ P0 live read-only readiness probe
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '12 8 * * *'
   pull_request:
     paths:
       - 'scripts/p0-live-readiness.mjs'
@@ -44,11 +42,14 @@ jobs:
         env:
           BETQ_MODEL_ONLY_RELEASE_SHA: ${{ vars.BETQ_MODEL_ONLY_RELEASE_SHA }}
         run: node scripts/p0-verify-readiness.mjs "$RUNNER_TEMP/betq-preflight"
-      - name: Diagnose official and nflverse final-source reachability (no odds)
+      - name: Diagnose official and nflverse final-source reachability (permission-gated)
+        if: vars.BETQ_NFL_OFFICIAL_SOURCE_USE_AUTHORIZED == 'true'
         run: node scripts/diagnose-model-final-sources.mjs
-      - name: Reconcile official fixture coverage against frozen ledger (read-only)
+      - name: Reconcile official fixture coverage against frozen ledger (permission-gated)
+        if: vars.BETQ_NFL_OFFICIAL_SOURCE_USE_AUTHORIZED == 'true'
         run: node scripts/report-p0-fixture-coverage.mjs
-      - name: Capture today's UTC official schedule vintage (all 18 weeks; no odds)
+      - name: Capture official schedule vintage (only with source authorization)
+        if: vars.BETQ_NFL_OFFICIAL_SOURCE_USE_AUTHORIZED == 'true'
         env:
           P0_SNAPSHOT_DIR: ${{ runner.temp }}/p0-daily-snapshot
         run: node scripts/snapshot-official-schedule.mjs
@@ -60,3 +61,6 @@ jobs:
           path: ${{ runner.temp }}/p0-daily-snapshot/
           retention-days: 90
           if-no-files-found: warn
+      - name: Record official-source terms gate
+        if: vars.BETQ_NFL_OFFICIAL_SOURCE_USE_AUTHORIZED != 'true'
+        run: echo "::warning title=Official schedule source gated::NFL.com terms require permission for systematic collection; official-source steps are disabled. This run is a GitHub-ledger readiness check only."
