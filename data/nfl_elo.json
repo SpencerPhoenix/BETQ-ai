@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-12-01T00:03:10.328Z"
+    "extractedUTC": "2026-12-02T08:58:02.599Z"
   },
-  "generatedAt": "2026-12-01T00:03:10.328Z",
-  "completedGamesSha256": "ef9df220f3c132799d3581f3f9f5b5975e38e0b072d938497b1a95cf8c03748d",
+  "generatedAt": "2026-12-02T08:58:02.599Z",
+  "completedGamesSha256": "15db0efe7b74f767ab116dd28a47ff69c1c242b8175d03f3204d7e5c87f46c14",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-01T00:03:10.111Z",
+    "asOf": "2026-12-02T08:58:02.424Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7454,
+    "acceptedGames": 7455,
     "rejected": {
-      "recentOrFuture": 94,
+      "recentOrFuture": 93,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -76,8 +76,8 @@
         "lastGameDate": "2026-11-26"
       },
       "CAR": {
-        "games": 10,
-        "lastGameDate": "2026-11-22"
+        "games": 11,
+        "lastGameDate": "2026-11-30"
       },
       "CHI": {
         "games": 11,
@@ -136,8 +136,8 @@
         "lastGameDate": "2026-11-29"
       },
       "TB": {
-        "games": 10,
-        "lastGameDate": "2026-11-22"
+        "games": 11,
+        "lastGameDate": "2026-11-30"
       },
       "PHI": {
         "games": 11,
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-11-29",
+  "lastGameDate": "2026-11-30",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7454,
-  "completed2026": 178,
+  "completedGames": 7455,
+  "completed2026": 179,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -223,7 +223,7 @@
     "ATL": 1419.8381021348837,
     "BAL": 1420.8536785182994,
     "BUF": 1691.2864317402223,
-    "CAR": 1475.8888806928746,
+    "CAR": 1495.0294576298725,
     "CHI": 1641.9089383934431,
     "CIN": 1548.212250186263,
     "CLE": 1454.2332724077235,
@@ -248,7 +248,7 @@
     "PIT": 1558.0562250389264,
     "SEA": 1602.1263497993102,
     "SF": 1675.8866056230313,
-    "TB": 1435.949973408492,
+    "TB": 1416.8093964714942,
     "TEN": 1292.8695153470665,
     "WAS": 1499.3325210439818
   }
