@@ -17,7 +17,7 @@ const schedules = {
   'update-injuries': ['24 10 * * *'],
   'update-depth-context': ['17 8,18 * * *']
 };
-const auditSchedules = {'retained-evidence-audit': ['53 */6 * * *'], 'injury-coverage-audit': ['40 12 * * *']};
+const auditSchedules = {'retained-evidence-audit': ['53 */6 * * *'], 'injury-coverage-audit': ['40 12 * * *'], 'p0-live-readiness': ['12 8 * * *']};
 // New schedule explicitly reviewed for isolated model-only custody, not market collection.
 const modelOnlySchedules = {'model-only-scheduled': ['7,22,37,52 * * * *']};
 // User-requested durable descriptive finals use a separate evidence-only branch.
