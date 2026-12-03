@@ -3,6 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
+import {SCHEDULE_URL,validateRegularSeasonInventory} from './snapshot-nflverse-schedule.mjs';
 const REPO='SpencerPhoenix/BETQ-ai',BRANCH='evidence/p0-schedule-digests';
 const sha256=b=>createHash('sha256').update(b).digest('hex');
 const validHash=s=>/^[a-f0-9]{64}$/.test(s);
@@ -11,8 +12,9 @@ export async function prepareDigest(directory,{runId,runAttempt}={}){
   sums=await readFile(join(dir,'SHA256SUMS.txt'),'utf8'),receipt=JSON.parse(await readFile(join(dir,'receipt.json'),'utf8'));
  if(sums!==sha256(snapshot)+'  schedule.json\n'||!validHash(receipt.upstreamBodySha256)||receipt.snapshotSha256!==sha256(snapshot))throw Error('P0_DIGEST_ARTIFACT_MISMATCH');
  const obj=JSON.parse(snapshot.toString('utf8')),date=receipt.utcDay;
- if(!/^20\d{2}-\d{2}-\d{2}$/.test(date)||obj.capturedAt.slice(0,10)!==date||obj.kind!=='BETQ_NFLVERSE_SCHEDULE_VINTAGE_V1'||obj.source?.bodySha256!==receipt.upstreamBodySha256||
-  obj.games?.length!==receipt.fixtureCount||!Array.isArray(obj.games)||obj.games.length<100||!validHash(receipt.snapshotSha256))throw Error('P0_DIGEST_RECEIPT_INVALID');
+ validateRegularSeasonInventory(obj.games,obj.season);
+ if(!/^20\d{2}-\d{2}-\d{2}$/.test(date)||typeof obj.capturedAt!=='string'||!Number.isFinite(Date.parse(obj.capturedAt))||new Date(obj.capturedAt).toISOString()!==obj.capturedAt||obj.capturedAt.slice(0,10)!==date||receipt.sourceObservedAt!==obj.capturedAt||obj.kind!=='BETQ_NFLVERSE_SCHEDULE_VINTAGE_V1'||obj.source?.bodySha256!==receipt.upstreamBodySha256||obj.source.url!==SCHEDULE_URL||receipt.source!=='nflverse'||
+  obj.games?.length!==receipt.fixtureCount||!Array.isArray(obj.games)||!validHash(receipt.snapshotSha256))throw Error('P0_DIGEST_RECEIPT_INVALID');
  if(!/^\d+$/.test(String(runId))||!/^\d+$/.test(String(runAttempt)))throw Error('P0_DIGEST_RUN_ID_INVALID');
  return {path:date.slice(0,4)+'/'+date.slice(5,7)+'/'+date.slice(8,10)+'-nflverse.json',
   receipt:{schema:1,kind:'P0_LICENSED_SCHEDULE_DIGEST_V1',utcDay:date,observedAt:obj.capturedAt,
