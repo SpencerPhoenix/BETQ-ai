@@ -20,7 +20,8 @@ export function reconcileFixtureCoverage({receipts,ledger,season,weeks,asOf,sour
   }
  }
  const ledgerById=new Map();
- for(const e of ledger.events)if(e.gameId){
+ // A later ledger may contain events that had not happened at the audit instant.
+ for(const e of ledger.events)if(e.gameId&&Date.parse(e.at)<=now){
   if(!ledgerById.has(e.gameId))ledgerById.set(e.gameId,[]);
   ledgerById.get(e.gameId).push(e);
  }
@@ -52,8 +53,8 @@ export function reconcileFixtureCoverage({receipts,ledger,season,weeks,asOf,sour
  const expected=rows.filter(x=>x.eligible),postPolicy=rows.filter(x=>x.postPolicyEligible),captured=postPolicy.filter(x=>x.qualifiedCustody);
  const missingWeeks=weeks.filter(x=>!weeksSeen.has(x));
  const inventoryComplete=missingWeeks.length===0&&!sourceFailures.length;
- const sourceQualified=inventoryComplete&&rows.length>0;
  const orphanLedger=[...ledgerById.keys()].filter(id=>{const {season:s,week:w}=gameScope(id);return s===season&&weeks.includes(w)&&!selected.has(id);});
+ const sourceQualified=inventoryComplete&&rows.length>0&&orphanLedger.length===0;
  const unresolved=rows.filter(r=>r.deadlinePassed&&!r.qualifiedCustody&&r.scheduleState==='SCHEDULED');
  return {schema:1,policy:'P0_READ_ONLY_FIXTURE_INVENTORY_V1',season,weeks:[...weeks].sort((a,b)=>a-b),generatedAt:asOf,
   inventoryComplete:inventoryComplete&&orphanLedger.length===0,missingWeeks,sourceFailures,orphanLedger,

@@ -17,7 +17,7 @@ test('a recorded missed window retains reason without claiming custody',()=>{con
 test('flexed kickoff moves into review, not automatically valid',()=>{const l=ledger();ledgerEvent(l,'MISSED','2026_13_KC_BUF',{kickoff:'2026-12-06T21:00:00.000Z',reason:'WINDOW_ELAPSED'},Date.parse('2026-12-06T17:35:00.000Z'));const r=run({ledger:l});assert.equal(r.rows[0].scheduleState,'WINDOW_REVISED');assert.equal(r.rows[0].captureState,'FAILED_VERIFICATION');assert.equal(r.rows[0].reason,'KICKOFF_REVISED_REQUIRES_REVIEW')});
 test('UTC midnight kickoff is evaluated with absolute time',()=>{const r=run({receipts:[receipt(game('2026_13_KC_BUF','2026-12-07T00:15:00.000Z'))],asOf:'2026-12-06T23:30:00.000Z'});assert.equal(r.deadlinePassedEligible,1);assert.equal(r.rows[0].captureState,'NO_ARCHIVE')});
 test('duplicate weekly receipts fail closed',()=>{assert.throws(()=>run({receipts:[receipt(),receipt()]}),/P0_COVERAGE_DUPLICATE_WEEK/)});
-test('unobserved ledger game ID is flagged as orphan',()=>{const l=ledger();ledgerEvent(l,'MISSED','2026_13_NO_CHI',{kickoff:day,reason:'WINDOW_ELAPSED'},Date.parse('2026-12-06T17:35:00.000Z'));const r=run({ledger:l});assert.equal(r.inventoryComplete,false);assert.deepEqual(r.orphanLedger,['2026_13_NO_CHI'])});
+test('unobserved ledger game ID is flagged as orphan',()=>{const l=ledger();ledgerEvent(l,'MISSED','2026_13_NO_CHI',{kickoff:day,reason:'WINDOW_ELAPSED'},Date.parse('2026-12-06T17:35:00.000Z'));const r=run({ledger:l});assert.equal(r.inventoryComplete,false);assert.deepEqual(r.orphanLedger,['2026_13_NO_CHI']);assert.equal(r.captureCoverage,null)});
 
 test('pre-policy windows are inventoried but excluded from operational denominator',()=>{
  const l=emptyModelLedger('2026-12-07T00:00:00.000Z');
@@ -31,4 +31,18 @@ test('pre-policy windows are inventoried but excluded from operational denominat
 test('post-policy missing capture counts against coverage but not inventory completeness',()=>{
  const r=run();assert.equal(r.inventoryComplete,true);assert.equal(r.postPolicyEligible,1);
  assert.equal(r.custodyConfirmed,0);assert.equal(r.captureCoverage,0);
+});
+
+test('a later miss and later orphan do not leak into an earlier coverage observation',()=>{
+ const l=ledger(),later=Date.parse('2026-12-06T19:00:00.000Z');
+ for(const id of ['2026_13_KC_BUF','2026_13_NO_CHI'])
+   ledgerEvent(l,'MISSED',id,{kickoff:day,reason:'WINDOW_ELAPSED'},later);
+ const before=run({ledger:l});
+ assert.equal(before.inventoryComplete,true);
+ assert.equal(before.rows[0].captureState,'NO_ARCHIVE');
+ assert.equal(before.rows[0].ledgerGameId,null);
+ assert.deepEqual(before.orphanLedger,[]);
+ const after=run({ledger:l,asOf:'2026-12-06T19:00:00.000Z'});
+ assert.equal(after.rows[0].captureState,'MISSED');
+ assert.equal(after.captureCoverage,null);
 });
