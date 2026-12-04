@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-12-02T08:58:02.599Z"
+    "extractedUTC": "2026-12-04T19:42:57.372Z"
   },
-  "generatedAt": "2026-12-02T08:58:02.599Z",
-  "completedGamesSha256": "15db0efe7b74f767ab116dd28a47ff69c1c242b8175d03f3204d7e5c87f46c14",
+  "generatedAt": "2026-12-04T19:42:57.372Z",
+  "completedGamesSha256": "57791f1772bb59c64597c5afa7a91098caf0e292cf70bdaa7dd9158326952eb9",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-02T08:58:02.424Z",
+    "asOf": "2026-12-04T19:42:57.142Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7455,
+    "acceptedGames": 7456,
     "rejected": {
-      "recentOrFuture": 93,
+      "recentOrFuture": 92,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -36,8 +36,8 @@
         "lastGameDate": "2026-11-29"
       },
       "LA": {
-        "games": 11,
-        "lastGameDate": "2026-11-25"
+        "games": 12,
+        "lastGameDate": "2026-12-03"
       },
       "SF": {
         "games": 11,
@@ -148,8 +148,8 @@
         "lastGameDate": "2026-11-29"
       },
       "KC": {
-        "games": 11,
-        "lastGameDate": "2026-11-26"
+        "games": 12,
+        "lastGameDate": "2026-12-03"
       },
       "DEN": {
         "games": 11,
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-11-30",
+  "lastGameDate": "2026-12-03",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7455,
-  "completed2026": 179,
+  "completedGames": 7456,
+  "completed2026": 180,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -234,8 +234,8 @@
     "HOU": 1522.3566785415237,
     "IND": 1379.5034771038254,
     "JAX": 1586.2623714996892,
-    "KC": 1558.5008917069676,
-    "LA": 1594.9657526567185,
+    "KC": 1582.0026379229153,
+    "LA": 1571.4640064407708,
     "LAC": 1388.5404963882663,
     "LV": 1419.221512617014,
     "MIA": 1344.0425560632507,
