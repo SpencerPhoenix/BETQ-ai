@@ -74,3 +74,18 @@ jobs:
           path: browser-output/
           retention-days: 14
           if-no-files-found: warn
+  p0-recovery-offline:
+    name: P0 recovery offline fault injection
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run recovery tests without network, dispatches or credentials
+        run: python3 -m unittest discover -s tests -p 'test_p0*.py' -v
+      - name: Validate supervisor syntax
+        run: python3 -m py_compile scripts/p0_digest_recovery.py

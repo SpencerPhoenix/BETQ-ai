@@ -1,6 +1,18 @@
 name: BETQ P0 licensed daily schedule digest
+run-name: ${{ inputs.recovery_day && format('P0 recovery {0} #{1}', inputs.recovery_day, inputs.recovery_request_id) || 'P0 licensed daily schedule digest' }}
 on:
   workflow_dispatch:
+    inputs:
+      recovery_day:
+        description: 'UTC date for independent recovery; leave blank for ordinary manual run'
+        required: false
+        type: string
+        default: ''
+      recovery_request_id:
+        description: 'Unique request ID from independent recovery controller'
+        required: false
+        type: string
+        default: ''
   schedule:
     - cron: '12 8 * * *'
 permissions:
@@ -15,6 +27,10 @@ jobs:
     timeout-minutes: 6
     permissions:
       contents: read
+      actions: read
+    outputs:
+      skip: ${{ steps.recovery_guard.outputs.skip }}
+      day: ${{ steps.recovery_guard.outputs.day }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,12 +40,26 @@ jobs:
         with:
           node-version: '26'
           check-latest: true
+      - name: Daily receipt preflight (all triggers, read-only)
+        id: recovery_guard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RECOVERY_DAY: ${{ inputs.recovery_day }}
+          RECOVERY_REQUEST_ID: ${{ inputs.recovery_request_id }}
+        run: node scripts/p0-digest-recovery-guard.mjs
       - name: Observe CC-BY nflverse schedule release without any GitHub write credentials
+        if: steps.recovery_guard.outputs.skip != 'true'
         env:
           P0_SNAPSHOT_DIR: ${{ runner.temp }}/p0-daily-snapshot
         run: node scripts/snapshot-nflverse-schedule.mjs
+      - name: Validate observation belongs to expected UTC date
+        if: steps.recovery_guard.outputs.skip != 'true'
+        env:
+          P0_SNAPSHOT_DIR: ${{ runner.temp }}/p0-daily-snapshot
+          P0_EXPECTED_DAY: ${{ steps.recovery_guard.outputs.day }}
+        run: node scripts/p0-digest-recovery-guard.mjs verify-capture
       - name: Preserve exact snapshot and SHA-256 in run-specific artifact
-        if: always()
+        if: always() && steps.recovery_guard.outputs.skip != 'true' && (steps.recovery_guard.outcome == 'success' || steps.recovery_guard.outcome == 'skipped')
         uses: actions/upload-artifact@v4
         with:
           name: betq-p0-licensed-schedule-${{ github.run_id }}-${{ github.run_attempt }}
@@ -38,7 +68,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: snapshot
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.snapshot.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -57,6 +87,11 @@ jobs:
         with:
           name: betq-p0-licensed-schedule-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/p0-daily-snapshot
+      - name: Verify downloaded snapshot UTC date before publication
+        env:
+          P0_SNAPSHOT_DIR: ${{ runner.temp }}/p0-daily-snapshot
+          P0_EXPECTED_DAY: ${{ needs.snapshot.outputs.day }}
+        run: node scripts/p0-digest-recovery-guard.mjs verify-capture
       - name: Commit digest to dedicated evidence branch; no ledger changes
         env:
           GITHUB_TOKEN: ${{ github.token }}

@@ -37,7 +37,7 @@ const readOnlyBaseline = {
   // New manual encrypted sample reviewed separately; no automatic collection.
   'bdl-result-sample': '7dd8a44daaed324435cef33ee1547c54188b121ab8551113a99b18844abde1d4',
   'retained-evidence-audit': '24a6bc9009daf141496935498722ace6ef3146ca64002bd79b20fe5da6c96991',
-  ci: '8be7ec2388c8fc47976e09f1d165b13146f066a9def5d7f91e2214ea8f7be62f',
+  ci: '9295838e62b3593e92d40249f0b038de5a230742323fbf35d236a443ed11d6c7',
   'audit-reliability': '7727e532ecd9231b0258dac0ad457ceeb263d48939e0958721432ea3258a8a51',
   'prospective-direction-audit': '546569fd5dade84b14e9a78a4bbd7a3a955287c211cc623337a8e10f673db688',
   'live-probe': 'd7830d7e50c4525e6127076f0b79674fd3a721bdf043a5095c4b96131429e351',
@@ -54,7 +54,20 @@ const events = text => text.match(/^on:\n([\s\S]*?)(?=^\S)/m)?.[1] || '';
 const assertWriterEvents = (text, name, cron = []) => {
   assert.equal((text.match(/^(?:on|'on'|"on")\s*:/gm) || []).length, 1, name);
   const actual = events(text).split('\n').filter(line => line.trim() && !line.trimStart().startsWith('#')).join('\n');
-  const expected = ['  workflow_dispatch:', ...(cron.length ? ['  schedule:', ...cron.map(value => `    - cron: '${value}'`)] : [])].join('\n');
+  const recoveryInputs = workflowStem(name) === 'p0-licensed-schedule-digest' ? [
+    '    inputs:',
+    '      recovery_day:',
+    "        description: 'UTC date for independent recovery; leave blank for ordinary manual run'",
+    '        required: false',
+    '        type: string',
+    "        default: ''",
+    '      recovery_request_id:',
+    "        description: 'Unique request ID from independent recovery controller'",
+    '        required: false',
+    '        type: string',
+    "        default: ''"
+  ] : [];
+  const expected = ['  workflow_dispatch:', ...recoveryInputs, ...(cron.length ? ['  schedule:', ...cron.map(value => `    - cron: '${value}'`)] : [])].join('\n');
   // Exact allowlist excludes push, PR, workflow_run, repository_dispatch, aliases,
   // duplicate event keys and unreviewed input/schedule changes.
   assert.equal(actual, expected, name);
@@ -123,7 +136,10 @@ test('Every main writer is guarded before checkout and cannot publish a feature-
     const jobs = text.split(/^jobs:\n/m)[1]?.split(/^  [a-zA-Z0-9_-]+:\n/m).filter(section => section.trim()) || [];
     assert.equal(jobs.length, ['model-only-scheduled','p0-licensed-schedule-digest'].includes(stem)?2:1, `${name}: review additional writer jobs`);
     for (const job of jobs) {
-      assert.match(job, /^    if: github.ref == 'refs\/heads\/main'\n/m, name);
+      const mainGate = stem === 'p0-licensed-schedule-digest' && job.includes('needs: snapshot')
+        ? /^    if: github.ref == 'refs\/heads\/main' && needs\.snapshot\.outputs\.skip != 'true'\n/m
+        : /^    if: github.ref == 'refs\/heads\/main'\n/m;
+      assert.match(job, mainGate, name);
       assert.ok(job.indexOf("if: github.ref == 'refs/heads/main'") < job.indexOf('actions/checkout@'), name);
     }
   }
@@ -271,4 +287,33 @@ test('Model-only schedule publishes only a reserved ledger, with isolated creden
  assert.match(publisher,/BRANCH='evidence\/model-only-scheduled'/);
  assert.match(publisher,/force:false/);assert.match(publisher,/actual.data!==content/);
  assert.match(publisher,/delete env.GITHUB_TOKEN/);assert.match(publisher,/response.headers.get\('date'\)/);
+});
+
+test('P0 recovery preserves exact source credential split and immutable publication', async()=>{
+  const text=await read('p0-licensed-schedule-digest');
+  assert.match(text,/group: betq-p0-licensed-daily-source-digest\n  cancel-in-progress: false/);
+  assert.match(text,/snapshot:\n    if: github.ref == 'refs\/heads\/main'/);
+  assert.match(text,/permissions:\n      contents: read\n      actions: read/);
+  assert.match(text,/publish:\n    needs: snapshot\n    if: github.ref == 'refs\/heads\/main' && needs\.snapshot\.outputs\.skip != 'true'/);
+  assert.equal((text.match(/contents: write/g)||[]).length,1);
+  assert.doesNotMatch(text,/actions: write|write-all|secrets\.|ODDS_API_KEY|NFL\.com/i);
+  const source=text.split(/^      - /m).find(s=>s.includes('run: node scripts/snapshot-nflverse-schedule.mjs'));
+  assert.ok(source);assert.doesNotMatch(source,/GITHUB_TOKEN/);
+  assert.match(source,/if: steps\.recovery_guard\.outputs\.skip != 'true'/);
+  assert.ok(text.indexOf('id: recovery_guard')<text.indexOf('run: node scripts/snapshot-nflverse-schedule.mjs'));
+  assert.ok(text.lastIndexOf('verify-capture')<text.indexOf('run: node scripts/publish-p0-schedule-digest.mjs'));
+  assert.equal((text.match(/persist-credentials: false/g)||[]).length,2);
+  const mutated=text.replace('      recovery_day:', '      unreviewed_input:');
+  assert.throws(()=>assertWriterEvents(mutated,'p0-licensed-schedule-digest',scheduleDigestSchedules['p0-licensed-schedule-digest']));
+});
+
+test('P0 recovery CI remains offline and independent of production dispatch',async()=>{
+  const ci=await read('ci');
+  const job=ci.split('  p0-recovery-offline:')[1];
+  assert.ok(job);
+  assert.match(job,/persist-credentials: false/);
+  assert.match(job,/python-version: '3\.12'/);
+  assert.match(job,/python3 -m unittest discover -s tests -p 'test_p0\*\.py' -v/);
+  assert.match(job,/python3 -m py_compile scripts\/p0_digest_recovery\.py/);
+  assert.doesNotMatch(job,/secrets\.|contents: write|actions: write|--apply|ODDS_API_KEY|workflow_dispatch/);
 });
