@@ -1,5 +1,5 @@
 name: BETQ P0 licensed daily schedule digest
-run-name: ${{ inputs.recovery_day && format('P0 recovery {0} #{1}', inputs.recovery_day, inputs.recovery_request_id) || 'P0 licensed daily schedule digest' }}
+run-name: "${{ inputs.recovery_day && format('P0 recovery {0} #{1}', inputs.recovery_day, inputs.recovery_request_id) || 'P0 licensed daily schedule digest' }}"
 on:
   workflow_dispatch:
     inputs:

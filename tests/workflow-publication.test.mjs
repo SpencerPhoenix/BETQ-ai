@@ -317,3 +317,8 @@ test('P0 recovery CI remains offline and independent of production dispatch',asy
   assert.match(job,/python3 -m py_compile scripts\/p0_digest_recovery\.py/);
   assert.doesNotMatch(job,/secrets\.|contents: write|actions: write|--apply|ODDS_API_KEY|workflow_dispatch/);
 });
+
+test('P0 recovery run name is a complete quoted YAML scalar (hash is not a comment)', async()=>{
+  const workflow=await read('p0-licensed-schedule-digest');
+  assert.equal(workflow.split('\n').find(line=>line.startsWith('run-name: ')), "run-name: \"${{ inputs.recovery_day && format('P0 recovery {0} #{1}', inputs.recovery_day, inputs.recovery_request_id) || 'P0 licensed daily schedule digest' }}\"");
+});
