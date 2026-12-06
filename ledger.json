@@ -8980,6 +8980,86 @@
         }
       },
       "id": "a21c7030bf8f844ccd9bde22f2cb092310fd4505fd3a9864cf17c3809cfae777"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-06T20:52:30.965Z",
+      "payload": {
+        "runKey": "47700280239.1",
+        "failedWeeks": [],
+        "phase": "STARTED"
+      },
+      "id": "9e35d5a0bc7e68f2da0560ea942f1aa388a7f7ba00409245672173cd3519b590"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-06T20:52:49.752Z",
+      "payload": {
+        "runKey": "47700280239.1",
+        "failedWeeks": []
+      },
+      "id": "f3a50802e0f76199890b69e6231885202bb47982485917a545c72232b306c0ba"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_13_PHI_ARI",
+      "at": "2026-12-06T20:52:49.752Z",
+      "payload": {
+        "kickoff": "2026-12-06T21:05:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "c0afb65fbae0f75f7032833c41b5dc8053196cd1d081616da24c81a28fb229be"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_13_MIA_DEN",
+      "at": "2026-12-06T20:52:49.752Z",
+      "payload": {
+        "kickoff": "2026-12-06T21:05:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "d2d7226bf869c6a6d024621bb72714933fd1add7add87562fa28993cd41c5426"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_13_CAR_MIN",
+      "at": "2026-12-06T20:52:49.752Z",
+      "payload": {
+        "kickoff": "2026-12-06T21:25:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "8ec48afadeefd3ac573bc37c93fbd67816262ac619e71ad0a7423eced87fc273"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_13_BUF_NE",
+      "at": "2026-12-06T20:52:49.752Z",
+      "payload": {
+        "kickoff": "2026-12-06T21:25:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "7b71d1042b6994b97ea2226f9620c13a83f1aca25f94afec737d070e5e305881"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-06T20:52:49.813Z",
+      "payload": {
+        "runKey": "47700280239.1",
+        "failedWeeks": [],
+        "productionCompatible": true,
+        "productionHealth": {
+          "compatible": true,
+          "reason": null,
+          "httpStatus": 200
+        },
+        "finalSourceAvailable": null,
+        "resultConflicts": [],
+        "scopeLimited": false
+      },
+      "id": "cdf8ef84a5877315e81c719e6ac41521c26a66dfaaba861e15d823b9a6ec13c4"
     }
   ]
 }
