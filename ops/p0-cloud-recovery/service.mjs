@@ -14,8 +14,16 @@ export async function runTick({storage,env,scheduledTime,clock=Date.now,apiFacto
   const scope=mode==='canary'?'canary':'digest';
   const result=(status,more={})=>({status,day:s.day,mode,paidRequests:0,...more});
   if(mode==='apply'){
-    const [canary,shadow]=await Promise.all([storage.get('canary-proof'),storage.get('shadow-proof')]);
-    requireSafe(env.P0_LIVE_RECOVERY_APPROVED==='yes'&&canary?.status==='VERIFIED_CANARY'&&shadow?.status&&verified(shadow.status)&&Number.isFinite(canary.verifiedAt)&&Number.isFinite(shadow.verifiedAt)&&canary.verifiedAt<=now&&shadow.verifiedAt<=now&&now-canary.verifiedAt<=WEEK&&now-shadow.verifiedAt<=WEEK,'ACTIVATION_GATES_NOT_MET');
+    requireSafe(env.P0_LIVE_RECOVERY_APPROVED==='yes'&&env.P0_SINGLE_AUTHORITY_CONFIRMED==='yes','ACTIVATION_APPROVAL_REQUIRED');
+    // Initial activation needs recent authenticated canary and production shadow proof.
+    // Once activated, keep the admission record; do not expire a healthy system at day seven.
+    const [canary,shadow,activation]=await Promise.all([storage.get('canary-proof'),storage.get('shadow-proof'),storage.get('activation')]);
+    requireSafe(canary?.status==='VERIFIED_CANARY'&&shadow?.status&&verified(shadow.status)&&Number.isFinite(canary.verifiedAt)&&Number.isFinite(shadow.verifiedAt)&&canary.verifiedAt<=now&&shadow.verifiedAt<=now,'ACTIVATION_GATES_NOT_MET');
+    if(!activation){
+      requireSafe(now-canary.verifiedAt<=WEEK&&now-shadow.verifiedAt<=WEEK,'ACTIVATION_PROOF_STALE');
+      await storage.put('activation',{activatedAt:now,canaryRunId:canary.runId,shadowRunId:shadow.runId,workflowBlob:DIGEST.blob});
+      await storage.sync();
+    }else requireSafe(activation.workflowBlob===DIGEST.blob&&activation.canaryRunId===canary.runId&&Number.isFinite(activation.activatedAt)&&activation.activatedAt<=now,'ACTIVATION_RECORD_INVALID');
   }
   const api=apiFactory(env.P0_GITHUB_TOKEN);
   const spec=await api.config(scope==='canary'?CANARY:DIGEST);
@@ -41,7 +49,7 @@ export async function runTick({storage,env,scheduledTime,clock=Date.now,apiFacto
       }
       const proof=await storage.get('canary-proof');
       // Do not dispatch a new daily canary once a live canary has been verified.
-      if(proof?.status==='VERIFIED_CANARY'&&now-proof.verifiedAt<=WEEK)return {proof};
+      if(proof?.status==='VERIFIED_CANARY'&&Number.isFinite(proof.verifiedAt)&&proof.verifiedAt<=now&&now-proof.verifiedAt<=WEEK)return {proof};
     }
     const retryable=new Set();
     // Only inspect failure logs if a retry could actually be contemplated.

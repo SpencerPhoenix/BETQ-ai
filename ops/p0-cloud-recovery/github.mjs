@@ -30,6 +30,7 @@ export class GitHub{
     }throw new Unsafe('INCOMPLETE_HISTORY');
   }
   async config(spec){
+    const repository=await this.get('');requireSafe(repository.full_name===REPO&&repository.default_branch==='main','REPOSITORY_SCOPE_CHANGED');
     const meta=await this.get('/actions/workflows/'+(spec.id??spec.path));
     requireSafe(positive(meta.id)&&meta.path==='.github/workflows/'+spec.path&&meta.state==='active'&&(!spec.id||meta.id===spec.id),'WORKFLOW_UNVERIFIED');
     const file=await this.get('/contents/.github/workflows/'+spec.path+'?ref=main');
@@ -80,7 +81,10 @@ export class GitHub{
     requireSafe(['snapshot','publish'].every(n=>jobs.filter(j=>j.name===n&&j.conclusion==='success').length===1),'RECEIPT_JOB_MISMATCH');
     const [a,bytes]=await this.artifact(run,'betq-p0-licensed-schedule-'+run.id+'-'+run.run_attempt);
     const digest=await verifyDigestArchive(bytes,a,r,s);
-    const status=run.event==='schedule'?(utc(run.created_at)<s.start?'VERIFIED_OFF_SLOT':utc(run.run_started_at)<=s.grace&&utc(run.updated_at)<=s.grace?'VERIFIED_PRIMARY':'VERIFIED_LATE_PRIMARY'):requestKey(run,s.day,spec.prefix)?'VERIFIED_RECOVERY':'VERIFIED_MANUAL';
+    const snapshotJob=jobs.find(j=>j.name==='snapshot'),publishJob=jobs.find(j=>j.name==='publish');
+    const completed=Math.max(utc(snapshotJob.completed_at),utc(publishJob.completed_at));
+    requireSafe(utc(snapshotJob.started_at)<=utc(r.observedAt)&&utc(r.observedAt)<=utc(snapshotJob.completed_at)&&utc(publishJob.started_at)>=utc(snapshotJob.completed_at)&&completed<=utc(run.updated_at),'JOB_TIMING_MISMATCH');
+    const status=run.event==='schedule'?(utc(run.created_at)<s.start?'VERIFIED_OFF_SLOT':utc(run.run_started_at)<=s.grace&&completed<=s.grace?'VERIFIED_PRIMARY':'VERIFIED_LATE_PRIMARY'):requestKey(run,s.day,spec.prefix)?'VERIFIED_RECOVERY':'VERIFIED_MANUAL';
     return {status,runId:run.id,attempt:run.run_attempt,artifactId:a.id,digest,observedAt:r.observedAt,fixtureCoverage:'STRUCTURAL_ONLY'};
   }
   async verifyCanary(run,s,spec){
@@ -108,7 +112,7 @@ export class GitHub{
   }
   async dispatch(spec,s,key){
     // POST may succeed despite response loss. The reservation is already durable.
-    const r=await this.request('/actions/workflows/'+spec.id+'/dispatches',{method:'POST',payload:{ref:'main',inputs:{recovery_day:s.day,recovery_request_id:key},return_run_details:true},allowed:[200,204,429]});
+    const r=await this.request('/actions/workflows/'+spec.id+'/dispatches',{method:'POST',payload:{ref:'main',inputs:{recovery_day:s.day,recovery_request_id:key}},allowed:[200,204,429]});
     if(r.status===429)return {state:'rejected'};
     if(r.status===204)return {state:'accepted'};
     const d=JSON.parse(decode(await bounded(r.body,16000)));

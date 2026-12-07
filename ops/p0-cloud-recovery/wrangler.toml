@@ -8,6 +8,7 @@ preview_urls = false
 P0_MODE = "shadow"
 P0_CANARY_APPROVED = "no"
 P0_LIVE_RECOVERY_APPROVED = "no"
+P0_SINGLE_AUTHORITY_CONFIRMED = "no"
 
 [triggers]
 crons = ["*/5 * * * *"]
