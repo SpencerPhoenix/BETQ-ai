@@ -3,7 +3,7 @@ export const REPO='SpencerPhoenix/BETQ-ai';
 export const EVIDENCE='evidence/p0-schedule-digests';
 export const SOURCE='https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv';
 export const DIGEST={id:437800152,path:'p0-licensed-schedule-digest.yml',blob:'e93dabad223fa58dfe547a7970cfbe740a4c593f',prefix:'P0 recovery'};
-export const CANARY={path:'p0-recovery-canary.yml',blob:'962f830533b5529dd720b197442b693cc75a2523',prefix:'P0 canary'};
+export const CANARY={path:'p0-recovery-canary.yml',blob:'b48826e3bfa57ae44475218c6393c9ad053235f5',prefix:'P0 canary'};
 export const COOLDOWN=45*60*1000, CAP=2, STUCK=2*60*60*1000;
 export class Unsafe extends Error { constructor(code){super(code);this.code=code;} }
 export const requireSafe=(x,code)=>{if(!x)throw new Unsafe(code);};
