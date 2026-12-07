@@ -1,0 +1,26 @@
+name = "betq-p0-recovery"
+main = "worker.mjs"
+compatibility_date = "2026-12-07"
+workers_dev = false
+preview_urls = false
+
+[vars]
+P0_MODE = "shadow"
+P0_CANARY_APPROVED = "no"
+P0_LIVE_RECOVERY_APPROVED = "no"
+P0_SINGLE_AUTHORITY_CONFIRMED = "no"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[durable_objects.bindings]]
+name = "RECOVERY_COORDINATOR"
+class_name = "RecoveryCoordinator"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RecoveryCoordinator"]
+
+[observability]
+enabled = true
+head_sampling_rate = 1

@@ -38,6 +38,7 @@ const readOnlyBaseline = {
   'bdl-result-sample': '7dd8a44daaed324435cef33ee1547c54188b121ab8551113a99b18844abde1d4',
   'retained-evidence-audit': '24a6bc9009daf141496935498722ace6ef3146ca64002bd79b20fe5da6c96991',
   ci: '9295838e62b3593e92d40249f0b038de5a230742323fbf35d236a443ed11d6c7',
+  'p0-recovery-canary': 'be8d1065ab27c6399b92f1e8899a2db21898e8cd8e6bed32c6824b968ccb2a47',
   'audit-reliability': '7727e532ecd9231b0258dac0ad457ceeb263d48939e0958721432ea3258a8a51',
   'prospective-direction-audit': '546569fd5dade84b14e9a78a4bbd7a3a955287c211cc623337a8e10f673db688',
   'live-probe': 'd7830d7e50c4525e6127076f0b79674fd3a721bdf043a5095c4b96131429e351',
