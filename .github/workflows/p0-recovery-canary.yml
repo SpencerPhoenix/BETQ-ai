@@ -22,28 +22,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
       - name: Generate synthetic recovery artifact (no source or production writes)
         env:
           CANARY_DAY: ${{ inputs.recovery_day }}
           CANARY_ID: ${{ inputs.recovery_request_id }}
         shell: bash
         run: |
-          python3 - <<'PY'
-          import datetime, hashlib, json, os, pathlib, re
-          now=datetime.datetime.now(datetime.timezone.utc)
-          day=os.environ['CANARY_DAY']
-          key=os.environ['CANARY_ID']
-          assert day == now.date().isoformat()
-          assert re.fullmatch(r'[a-f0-9]{32}',key)
-          assert os.environ['GITHUB_REPOSITORY']=='SpencerPhoenix/BETQ-ai'
-          assert os.environ['GITHUB_EVENT_NAME']=='workflow_dispatch'
-          folder=pathlib.Path(os.environ['RUNNER_TEMP'])/'betq-p0-canary'
-          folder.mkdir()
-          receipt=dict(kind='P0_RECOVERY_CANARY_V1',day=day,requestId=key,runId=int(os.environ['GITHUB_RUN_ID']),attempt=int(os.environ['GITHUB_RUN_ATTEMPT']),observedAt=now.isoformat(timespec='milliseconds').replace('+00:00','Z'),paidRequests=0,productionEvidenceModified=False)
-          data=(json.dumps(receipt,sort_keys=True)+'\n').encode()
-          (folder/'canary.json').write_bytes(data)
-          (folder/'SHA256SUMS.txt').write_text(hashlib.sha256(data).hexdigest()+'  canary.json\n')
-          PY
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {mkdir,writeFile} from 'node:fs/promises';
+          import {join} from 'node:path';
+          import {createHash} from 'node:crypto';
+          const e=process.env,now=new Date().toISOString(),day=e.CANARY_DAY,key=e.CANARY_ID;
+          assert.equal(day,now.slice(0,10));
+          assert.match(key,/^[a-f0-9]{32}$/);
+          assert.equal(e.GITHUB_REPOSITORY,'SpencerPhoenix/BETQ-ai');
+          assert.equal(e.GITHUB_EVENT_NAME,'workflow_dispatch');
+          const folder=join(e.RUNNER_TEMP,'betq-p0-canary');
+          await mkdir(folder);
+          const receipt={kind:'P0_RECOVERY_CANARY_V1',day,requestId:key,runId:Number(e.GITHUB_RUN_ID),attempt:Number(e.GITHUB_RUN_ATTEMPT),observedAt:now,paidRequests:0,productionEvidenceModified:false};
+          const data=JSON.stringify(receipt)+'\n';
+          await writeFile(join(folder,'canary.json'),data,{flag:'wx'});
+          await writeFile(join(folder,'SHA256SUMS.txt'),createHash('sha256').update(data).digest('hex')+'  canary.json\n',{flag:'wx'});
+          JS
       - name: Preserve isolated canary receipt
         uses: actions/upload-artifact@v4
         with:
