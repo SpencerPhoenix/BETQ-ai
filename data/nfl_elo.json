@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-12-08T00:31:43.528Z"
+    "extractedUTC": "2026-12-08T22:22:11.763Z"
   },
-  "generatedAt": "2026-12-08T00:31:43.528Z",
-  "completedGamesSha256": "c5b41ebdba82203c31bbbaf0377fcc7e5d85236fbe3fb02dc0d7c5d3ac9226ff",
+  "generatedAt": "2026-12-08T22:22:11.763Z",
+  "completedGamesSha256": "e8bd58d8b2b49c3aea2ce6f7a53d4895de79e6ad656ba57573e86517dc651b75",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-08T00:31:43.362Z",
+    "asOf": "2026-12-08T22:22:11.636Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7468,
+    "acceptedGames": 7469,
     "rejected": {
-      "recentOrFuture": 80,
+      "recentOrFuture": 79,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -28,8 +28,8 @@
     "latestSeason": 2026,
     "teams": {
       "SEA": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-07"
       },
       "NE": {
         "games": 12,
@@ -96,8 +96,8 @@
         "lastGameDate": "2026-12-06"
       },
       "DAL": {
-        "games": 12,
-        "lastGameDate": "2026-11-26"
+        "games": 13,
+        "lastGameDate": "2026-12-07"
       },
       "MIN": {
         "games": 12,
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-12-06",
+  "lastGameDate": "2026-12-07",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7468,
-  "completed2026": 192,
+  "completedGames": 7469,
+  "completed2026": 193,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -227,7 +227,7 @@
     "CHI": 1657.348166733171,
     "CIN": 1524.2928632039748,
     "CLE": 1478.1526593900116,
-    "DAL": 1435.2628709511905,
+    "DAL": 1425.3066269914582,
     "DEN": 1645.5207042952843,
     "DET": 1613.7015122303292,
     "GB": 1540.530517465126,
@@ -246,7 +246,7 @@
     "NYJ": 1382.1837477368958,
     "PHI": 1453.4819272230343,
     "PIT": 1574.597199739221,
-    "SEA": 1602.1263497993102,
+    "SEA": 1612.0825937590425,
     "SF": 1687.4470145201515,
     "TB": 1433.7667957078713,
     "TEN": 1322.458864199355,
