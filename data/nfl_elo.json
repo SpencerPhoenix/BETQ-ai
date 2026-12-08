@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-12-04T19:42:57.372Z"
+    "extractedUTC": "2026-12-08T00:31:43.528Z"
   },
-  "generatedAt": "2026-12-04T19:42:57.372Z",
-  "completedGamesSha256": "57791f1772bb59c64597c5afa7a91098caf0e292cf70bdaa7dd9158326952eb9",
+  "generatedAt": "2026-12-08T00:31:43.528Z",
+  "completedGamesSha256": "c5b41ebdba82203c31bbbaf0377fcc7e5d85236fbe3fb02dc0d7c5d3ac9226ff",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-04T19:42:57.142Z",
+    "asOf": "2026-12-08T00:31:43.362Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7456,
+    "acceptedGames": 7468,
     "rejected": {
-      "recentOrFuture": 92,
+      "recentOrFuture": 80,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -32,32 +32,32 @@
         "lastGameDate": "2026-11-29"
       },
       "NE": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "LA": {
         "games": 12,
         "lastGameDate": "2026-12-03"
       },
       "SF": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "LAC": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "ARI": {
-        "games": 12,
-        "lastGameDate": "2026-11-29"
+        "games": 13,
+        "lastGameDate": "2026-12-06"
       },
       "PIT": {
-        "games": 11,
-        "lastGameDate": "2026-11-27"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "ATL": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "IND": {
         "games": 12,
@@ -68,92 +68,92 @@
         "lastGameDate": "2026-11-29"
       },
       "HOU": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "BUF": {
-        "games": 11,
-        "lastGameDate": "2026-11-26"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "CAR": {
-        "games": 11,
-        "lastGameDate": "2026-11-30"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "CHI": {
-        "games": 11,
-        "lastGameDate": "2026-11-26"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "JAX": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "CLE": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "NYG": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "DAL": {
         "games": 12,
         "lastGameDate": "2026-11-26"
       },
       "MIN": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "GB": {
-        "games": 11,
-        "lastGameDate": "2026-11-25"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "LV": {
         "games": 12,
         "lastGameDate": "2026-11-29"
       },
       "MIA": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "DET": {
-        "games": 11,
-        "lastGameDate": "2026-11-26"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "NO": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "TEN": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "NYJ": {
         "games": 12,
         "lastGameDate": "2026-11-29"
       },
       "CIN": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "TB": {
-        "games": 11,
-        "lastGameDate": "2026-11-30"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "PHI": {
-        "games": 11,
-        "lastGameDate": "2026-11-26"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "WAS": {
-        "games": 11,
-        "lastGameDate": "2026-11-29"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       },
       "KC": {
         "games": 12,
         "lastGameDate": "2026-12-03"
       },
       "DEN": {
-        "games": 11,
-        "lastGameDate": "2026-11-27"
+        "games": 12,
+        "lastGameDate": "2026-12-06"
       }
     },
     "limitations": [
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-12-03",
+  "lastGameDate": "2026-12-06",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7456,
-  "completed2026": 180,
+  "completedGames": 7468,
+  "completed2026": 192,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -219,37 +219,37 @@
     "Market outcomes, spreads and totals do not share this moneyline-only model"
   ],
   "ratings": {
-    "ARI": 1366.6455540132738,
-    "ATL": 1419.8381021348837,
+    "ARI": 1391.5368243003568,
+    "ATL": 1408.3234735741455,
     "BAL": 1420.8536785182994,
-    "BUF": 1691.2864317402223,
-    "CAR": 1495.0294576298725,
-    "CHI": 1641.9089383934431,
-    "CIN": 1548.212250186263,
-    "CLE": 1454.2332724077235,
+    "BUF": 1666.0041517004806,
+    "CAR": 1482.0653297193537,
+    "CHI": 1657.348166733171,
+    "CIN": 1524.2928632039748,
+    "CLE": 1478.1526593900116,
     "DAL": 1435.2628709511905,
-    "DEN": 1640.0764819225435,
-    "DET": 1602.186883669591,
-    "GB": 1526.5070495914213,
-    "HOU": 1522.3566785415237,
+    "DEN": 1645.5207042952843,
+    "DET": 1613.7015122303292,
+    "GB": 1540.530517465126,
+    "HOU": 1505.8157038412292,
     "IND": 1379.5034771038254,
-    "JAX": 1586.2623714996892,
+    "JAX": 1570.8231431599613,
     "KC": 1582.0026379229153,
     "LA": 1571.4640064407708,
-    "LAC": 1388.5404963882663,
+    "LAC": 1371.5830971518892,
     "LV": 1419.221512617014,
-    "MIA": 1344.0425560632507,
-    "MIN": 1597.7082879185887,
-    "NE": 1572.2961508156848,
-    "NO": 1394.4167502844157,
-    "NYG": 1494.5065446745045,
+    "MIA": 1338.59833369051,
+    "MIN": 1610.6724158291074,
+    "NE": 1597.5784308554264,
+    "NO": 1380.393282410711,
+    "NYG": 1482.9461357773844,
     "NYJ": 1382.1837477368958,
-    "PHI": 1478.3731975101173,
-    "PIT": 1558.0562250389264,
+    "PHI": 1453.4819272230343,
+    "PIT": 1574.597199739221,
     "SEA": 1602.1263497993102,
-    "SF": 1675.8866056230313,
-    "TB": 1416.8093964714942,
-    "TEN": 1292.8695153470665,
-    "WAS": 1499.3325210439818
+    "SF": 1687.4470145201515,
+    "TB": 1433.7667957078713,
+    "TEN": 1322.458864199355,
+    "WAS": 1469.7431721916932
   }
 }
