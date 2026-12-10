@@ -6,9 +6,12 @@ const intentKey=(scope,day)=>'intents:'+scope+':'+day;
 const randomId=()=>crypto.randomUUID().replaceAll('-','');
 // storage is strongly consistent, single SQLite-backed Durable Object namespace.
 // No HTTP request is made inside a transaction; uncertain writes are never blindly retried.
-export async function runTick({storage,env,scheduledTime,clock=Date.now,apiFactory=token=>new GitHub(token),uuid=randomId}){
+export async function runTick({storage,env,scheduledTime,clock=Date.now,apiFactory=(token,authority)=>new GitHub(token,fetch,{dispatchAuthority:authority}),uuid=randomId}){
   const now=clock(),s=slot(dayOf(now)),mode=env.P0_MODE??'shadow';
   requireSafe(['shadow','canary','apply'].includes(mode),'INVALID_MODE');
+  const authority=env.P0_DISPATCH_AUTHORITY??'none';
+  requireSafe(['none','cloudflare'].includes(authority),'DISPATCH_AUTHORITY_INVALID');
+  if(mode!=='shadow')requireSafe(authority==='cloudflare','DISPATCH_AUTHORITY_REQUIRED');
   requireSafe(Number.isFinite(scheduledTime)&&scheduledTime<=now+30000&&now-scheduledTime<=15*60000&&dayOf(scheduledTime)===s.day,'STALE_CRON_EVENT');
   if(now<s.grace)return {status:'WITHIN_GRACE',day:s.day,mode};
   const scope=mode==='canary'?'canary':'digest';
@@ -25,7 +28,7 @@ export async function runTick({storage,env,scheduledTime,clock=Date.now,apiFacto
       await storage.sync();
     }else requireSafe(activation.workflowBlob===DIGEST.blob&&activation.canaryRunId===canary.runId&&Number.isFinite(activation.activatedAt)&&activation.activatedAt<=now,'ACTIVATION_RECORD_INVALID');
   }
-  const api=apiFactory(env.P0_GITHUB_TOKEN);
+  const api=apiFactory(env.P0_GITHUB_TOKEN,mode==='shadow'?'none':authority);
   const spec=await api.config(scope==='canary'?CANARY:DIGEST);
   const key=intentKey(scope,s.day);
   const intents=await storage.get(key)??[];
