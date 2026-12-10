@@ -1,0 +1,20 @@
+name: BETQ P0 manual dispatch latency canary
+run-name: "P0 manual dispatch latency | ${{ inputs.measurement_id }}"
+on:
+  workflow_dispatch:
+    inputs:
+      measurement_id:
+        description: 'Nonsecret unique ID from external UTC dispatch log (e.g. D01)'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  noop:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: No-op manual measurement
+        shell: bash
+        run: 'true'

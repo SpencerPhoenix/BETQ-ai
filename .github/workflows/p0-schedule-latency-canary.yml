@@ -1,0 +1,20 @@
+name: BETQ P0 schedule latency canary
+run-name: "P0 schedule latency | ${{ github.event.schedule }}"
+on:
+  schedule:
+    - cron: '17 3 * * *'
+    - cron: '12 8 * * *'
+    - cron: '43 12 * * *'
+    - cron: '29 17 * * *'
+    - cron: '53 22 * * *'
+permissions:
+  contents: read
+jobs:
+  noop:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: No-op schedule measurement
+        shell: bash
+        run: 'true'
