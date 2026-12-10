@@ -18,6 +18,8 @@ const schedules = {
   'update-depth-context': ['17 8,18 * * *']
 };
 const auditSchedules = {'retained-evidence-audit': ['53 */6 * * *'], 'injury-coverage-audit': ['40 12 * * *']};
+// Owner-approved independent, read-only schedule experiment. No changes to writer schedules.
+const latencyCanarySchedules = {'p0-schedule-latency-canary': ['17 3 * * *', '12 8 * * *', '43 12 * * *', '29 17 * * *', '53 22 * * *']};
 // New schedule explicitly reviewed for isolated model-only custody, not market collection.
 const modelOnlySchedules = {'model-only-scheduled': ['7,22,37,52 * * * *']};
 // User-requested durable descriptive finals use a separate evidence-only branch.
@@ -29,6 +31,9 @@ const writers = [...manualWriters, ...Object.keys(writerSchedules)];
 // Pinning their complete definitions also catches inline/job-level permission
 // or API-write changes that a text search for `git push` cannot classify.
 const readOnlyBaseline = {
+  // Exact reviewed shell-only canaries; a changed byte requires a fresh review.
+  'p0-dispatch-latency-canary': '5c10a65aeee1b0dadfbc474ea7ae16a08288f5ec55de6992ea16b1d1677e51dc',
+  'p0-schedule-latency-canary': '16c444cd5726eb963b679a0c9453c28f9db6edbf1ebbd2f7babb639efa5e09b8',
   // Reviewed P0 read-only GitHub ledger probe, no paid provider calls or publication.
   'p0-live-readiness': '4d8c9ada424db1ca1cd71332357b8e6207b9efc63e139fef9cdb7525b7815572',
   // Manual fixed-endpoint, quota-free observation; no data publication or ledger writes.
@@ -166,7 +171,7 @@ test('Writer schedules are unchanged and the read-only audit has its reviewed in
     const cron = [...events(text).matchAll(/cron: '([^']+)'/g)].map(match => match[1]);
     if (cron.length) found[workflowStem(name)] = cron;
   }
-  assert.deepEqual(found, {...writerSchedules,...auditSchedules});
+  assert.deepEqual(found, {...writerSchedules,...auditSchedules,...latencyCanarySchedules});
 });
 
 test('Read-only workflows match their explicitly reviewed baselines', async () => {
@@ -322,4 +327,20 @@ test('P0 recovery CI remains offline and independent of production dispatch',asy
 test('P0 recovery run name is a complete quoted YAML scalar (hash is not a comment)', async()=>{
   const workflow=await read('p0-licensed-schedule-digest');
   assert.equal(workflow.split('\n').find(line=>line.startsWith('run-name: ')), "run-name: \"${{ inputs.recovery_day && format('P0 recovery {0} #{1}', inputs.recovery_day, inputs.recovery_request_id) || 'P0 licensed daily schedule digest' }}\"");
+});
+
+
+test('Latency canaries remain no-op, read-only, isolated, and attributable', async () => {
+  for (const [name, trigger] of [['p0-schedule-latency-canary','schedule'],['p0-dispatch-latency-canary','workflow_dispatch']]) {
+    const text = await read(name);
+    assert.match(text, /^permissions:\n  contents: read\n/m);
+    assert.doesNotMatch(text, /\buses:|\bsecrets\b|\bcontents: write\b|\bactions: write\b|\bconcurrency:|\benvironment:/);
+    assert.equal((text.match(/^\s+run:/gm) || []).length, 1);
+    assert.match(text, /^        run: 'true'$/m);
+    assert.ok(text.includes("if: github.event_name == '" + trigger + "' && github.ref == 'refs/heads/main'"));
+    const actual = events(text).split('\n').filter(line => /^  [a-z_]+:/.test(line)).map(line => line.trim().slice(0,-1));
+    assert.deepEqual(actual, [trigger], name);
+  }
+  assert.ok((await read('p0-schedule-latency-canary')).includes('github.event.schedule'));
+  assert.ok((await read('p0-dispatch-latency-canary')).includes('inputs.measurement_id'));
 });
