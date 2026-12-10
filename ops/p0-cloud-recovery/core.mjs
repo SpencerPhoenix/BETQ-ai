@@ -52,7 +52,7 @@ export function decide({slot:s,now,runs,intents,receiptStatus=null,retryable=new
   }
   const all=new Map(history);
   for(const i of intents){
-    requireSafe(/^[a-f0-9]{32}$/.test(i.id)&&Number.isFinite(i.at)&&i.at<=now&&dayOf(i.at)===s.day,'BAD_RESERVATION');
+    requireSafe(/^[a-f0-9]{32}$/.test(i.id)&&Number.isFinite(i.at)&&i.at<=now&&latestSlotAt(i.at).key===s.key&&(!i.slotKey||i.slotKey===s.key),'BAD_RESERVATION');
     if(!history.has(i.id)&&i.state!=='rejected'){
       // A crash or ambiguous POST may have created a run not yet visible.
       return {action:now-i.at>=COOLDOWN?'ALERT':'WAIT',reason:'UNRECONCILED_DISPATCH_INTENT'};
