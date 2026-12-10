@@ -88,3 +88,36 @@ export async function discoverUpcomingGames(feed,{clock=Date.now,horizonMs=7*864
   failedWeeks,completeLeagueCoverageVerified:false,selection:'NEAREST_VERIFIED_FUTURE_KICKOFF_THEN_GAME_ID',
   scheduledGeneration:false,durablyArchived:false,providerCreditsUsed:0,games:unique};
 }
+
+const easternDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+/** App-only outlook. Never writes an archive or asks for a market quote. */
+export async function evaluateUpcomingSlate(feed,{artifact,clock=Date.now}={}){
+ const start=clock(),{season,weeks}=discoveryWeeks(start),today=easternDay.format(start);
+ const reads=await Promise.all(weeks.map(async week=>{
+  try{return {week,schedule:await feed.getWeek(season,week)};}catch{return {week,schedule:null};}
+ }));
+ const now=clock(),failedWeeks=[],rows=[],seen=new Set(),conflicts=new Set();
+ for(const {week,schedule} of reads){
+  const receipt=schedule?.receipt,observed=Date.parse(receipt?.observedAt);
+  if(!schedule?.available||!Array.isArray(receipt?.games)||!Number.isFinite(observed)||observed>now||now-observed>=300000){failedWeeks.push(week);continue;}
+  for(const g of receipt.games){
+   const kickoff=Date.parse(g.kickoff);
+   if(!Number.isFinite(kickoff)||easternDay.format(kickoff)<today||kickoff>now+7*86400000)continue;
+   if(seen.has(g.gameId)){conflicts.add(g.gameId);continue;}
+   seen.add(g.gameId);rows.push({g,kickoff,schedule});
+  }
+ }
+ rows.sort((a,b)=>a.kickoff-b.kickoff||a.g.gameId.localeCompare(b.g.gameId));
+ const slateDate=rows.length?easternDay.format(rows[0].kickoff):null;
+ const games=rows.filter(x=>easternDay.format(x.kickoff)===slateDate).map(({g,kickoff,schedule})=>{
+  const fixture={gameId:g.gameId,away:names[g.away],home:names[g.home],kickoff:g.kickoff};
+  if(conflicts.has(g.gameId))return {...fixture,reason:'DUPLICATE_OFFICIAL_FIXTURE'};
+  if(kickoff<=now||g.final)return {...fixture,reason:'GAME_STARTED_OR_COMPLETED'};
+  const evaluation=evaluateOnDemandGame(g.gameId,{schedule,artifact,now,allowScheduledPreview:true});
+  const p=evaluation.baseline?.homeWinProbability;
+  if(!evaluation.available||!Number.isFinite(p)||p<0||p>1)return {...fixture,reason:evaluation.reason||'FORECAST_UNAVAILABLE'};
+  return {...fixture,homeWinProbability:p,validUntil:evaluation.validUntil,reason:null};
+ });
+ return {schema:1,slateDate,evaluatedAt:new Date(now).toISOString(),games,failedWeeks,
+  completeLeagueCoverageVerified:false,durablyArchived:false,providerCreditsUsed:0};
+}
