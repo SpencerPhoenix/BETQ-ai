@@ -2,9 +2,11 @@ import {REPO,EVIDENCE,SOURCE,DIGEST,CANARY,Unsafe,requireSafe,utc,dayOf,expected
 const ROOT='https://api.github.com/repos/'+REPO;
 const API_VERSION='2026-03-10';
 export class GitHub{
-  constructor(token,fetcher=fetch){requireSafe(typeof token==='string'&&token.length>0,'TOKEN_MISSING');this.token=token;this.fetcher=fetcher;this.calls=0;}
+  #dispatchPath=null;
+  constructor(token,fetcher=fetch,{dispatchAuthority='none'}={}){requireSafe(typeof token==='string'&&token.length>0,'TOKEN_MISSING');requireSafe(['none','cloudflare'].includes(dispatchAuthority),'DISPATCH_AUTHORITY_INVALID');this.token=token;this.fetcher=fetcher;this.calls=0;this.dispatchAuthority=dispatchAuthority;}
   async request(path,{method='GET',payload,allowed=[200]}={}){
     requireSafe(path===''||path.startsWith('/'),'BAD_API_PATH');
+    requireSafe(method==='GET'||(method==='POST'&&this.dispatchAuthority==='cloudflare'&&this.#dispatchPath===path),'GITHUB_WRITE_AUTHORITY_REQUIRED');
     requireSafe(++this.calls<=38,'API_REQUEST_BUDGET');
     let r;
     try{r=await this.fetcher(ROOT+path,{method,redirect:'manual',headers:{Authorization:'Bearer '+this.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':API_VERSION,'User-Agent':'BETQ-P0-cloud-recovery','Content-Type':'application/json'},body:payload===undefined?undefined:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});}
@@ -112,7 +114,14 @@ export class GitHub{
   }
   async dispatch(spec,s,key){
     // POST may succeed despite response loss. The reservation is already durable.
-    const r=await this.request('/actions/workflows/'+spec.id+'/dispatches',{method:'POST',payload:{ref:'main',inputs:{recovery_day:s.day,recovery_request_id:key}},allowed:[200,204,429]});
+    requireSafe(this.dispatchAuthority==='cloudflare','GITHUB_WRITE_AUTHORITY_REQUIRED');
+    requireSafe((spec.id===DIGEST.id&&spec.path===DIGEST.path&&spec.blob===DIGEST.blob)||(spec.id===444204065&&spec.path===CANARY.path&&spec.blob===CANARY.blob),'DISPATCH_SCOPE_UNVERIFIED');
+    const dispatchPath='/actions/workflows/'+spec.id+'/dispatches';
+    requireSafe(!this.#dispatchPath,'DISPATCH_IN_PROGRESS');
+    this.#dispatchPath=dispatchPath;
+    let r;
+    try{r=await this.request(dispatchPath,{method:'POST',payload:{ref:'main',inputs:{recovery_day:s.day,recovery_request_id:key}},allowed:[200,204,429]});}
+    finally{this.#dispatchPath=null;}
     if(r.status===429)return {state:'rejected'};
     if(r.status===204)return {state:'accepted'};
     const d=JSON.parse(decode(await bounded(r.body,16000)));
