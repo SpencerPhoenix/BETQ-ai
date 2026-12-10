@@ -6,6 +6,7 @@ preview_urls = false
 
 [vars]
 P0_MODE = "shadow"
+P0_DISPATCH_AUTHORITY = "none"
 P0_CANARY_APPROVED = "no"
 P0_LIVE_RECOVERY_APPROVED = "no"
 P0_SINGLE_AUTHORITY_CONFIRMED = "no"
