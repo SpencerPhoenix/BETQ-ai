@@ -1,4 +1,5 @@
 // Portable decision rule for a single independent recovery authority.
+import {slotForDay,latestSlotAt} from './slot-key.mjs';
 export const REPO='SpencerPhoenix/BETQ-ai';
 export const EVIDENCE='evidence/p0-schedule-digests';
 export const SOURCE='https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv';
@@ -14,10 +15,8 @@ export function utc(s){
   return n;
 }
 export function dayOf(n){return new Date(n).toISOString().slice(0,10);}
-export function slot(day){
-  const start=utc(day+'T08:12:00Z');
-  return {day,start,grace:start+7200000,cutoff:utc(day+'T23:00:00Z')};
-}
+export function slot(day){return slotForDay(day);}
+export function runSlot(run){return latestSlotAt(utc(run.run_started_at));}
 export function expectedSeason(day){return Number(day.slice(0,4))-(Number(day.slice(5,7))<3?1:0);}
 export function requestKey(run,day,prefix){
   if(run.event!=='workflow_dispatch')return null;
@@ -36,7 +35,10 @@ export function decide({slot:s,now,runs,intents,receiptStatus=null,retryable=new
     const oldest=Math.min(...active.map(r=>utc(r.created_at)));
     return {action:now-oldest>STUCK?'ALERT':'WAIT',reason:now-oldest>STUCK?'RUN_STUCK':'RUN_IN_FLIGHT'};
   }
-  const today=runs.filter(r=>dayOf(utc(r.created_at))===s.day);
+  // Do not substitute creation date for missing run start. An unassignable
+  // completed execution is a visibility problem, not a reason to dispatch.
+  if(runs.some(r=>!r.run_started_at))return {action:'ALERT',reason:'RUN_SLOT_UNVERIFIED'};
+  const today=runs.filter(r=>runSlot(r).key===s.key);
   if(today.some(r=>r.conclusion==='success'))return {action:'ALERT',reason:'SUCCESS_WITHOUT_VALID_EVIDENCE'};
   // Push/PR failures are not schedule executions, but unclassified failures are not ignored.
   if(today.some(r=>!['schedule','workflow_dispatch'].includes(r.event)||!terminal.has(r.conclusion)))
