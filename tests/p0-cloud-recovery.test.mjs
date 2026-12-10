@@ -73,7 +73,7 @@ class Store {
 const proof={status:'VERIFIED_PRIMARY',runId:100,attempt:1,artifactId:20,digest:'a'.repeat(64)};
 const canaryProof={status:'VERIFIED_CANARY',runId:201,attempt:1,artifactId:21,requestId:ID,digest:'b'.repeat(64),day};
 async function approved(store,at=now){await store.put('shadow-proof',{...proof,verifiedAt:at});await store.put('canary-proof',{...canaryProof,verifiedAt:at});}
-const env={P0_MODE:'apply',P0_LIVE_RECOVERY_APPROVED:'yes',P0_SINGLE_AUTHORITY_CONFIRMED:'yes',P0_GITHUB_TOKEN:'test-only'};
+const env={P0_MODE:'apply',P0_DISPATCH_AUTHORITY:'cloudflare',P0_LIVE_RECOVERY_APPROVED:'yes',P0_SINGLE_AUTHORITY_CONFIRMED:'yes',P0_GITHUB_TOKEN:'test-only'};
 class API {
  constructor(store,change={}){this.store=store;this.sent=[];this.history=[];Object.assign(this,change);}
  async config(spec){return {...spec,id:spec.id??123};}
@@ -140,8 +140,8 @@ test('late primary appearing between observations suppresses dispatch',async()=>
 });
 test('canary is isolated, approved separately, and verified from its own reserved request',async()=>{
  const store=new Store(),api=new API(store);
- const canaryEnv={P0_MODE:'canary',P0_CANARY_APPROVED:'yes'};
- await assert.rejects(tick(store,api,{env:{P0_MODE:'canary'}}),/CANARY_APPROVAL_REQUIRED/);
+ const canaryEnv={P0_MODE:'canary',P0_DISPATCH_AUTHORITY:'cloudflare',P0_CANARY_APPROVED:'yes'};
+ await assert.rejects(tick(store,api,{env:{P0_MODE:'canary',P0_DISPATCH_AUTHORITY:'cloudflare'}}),/CANARY_APPROVAL_REQUIRED/);
  assert.equal((await tick(store,api,{env:canaryEnv})).status,'DISPATCH_ACCEPTED_UNVERIFIED');
  assert.deepEqual(await store.get('intents:digest:'+day),undefined);
  api.history=[run({id:201,workflow_id:123,event:'workflow_dispatch',display_title:'P0 canary '+day+' #'+ID,conclusion:'success'})];
@@ -150,7 +150,7 @@ test('canary is isolated, approved separately, and verified from its own reserve
 });
 test('canary does not approve an unrelated manual success',async()=>{
  const store=new Store(),api=new API(store,{history:[run({workflow_id:123,event:'workflow_dispatch',display_title:'P0 canary '+day+' #'+ID,conclusion:'success'})]});
- const r=await tick(store,api,{env:{P0_MODE:'canary',P0_CANARY_APPROVED:'yes'}});
+ const r=await tick(store,api,{env:{P0_MODE:'canary',P0_DISPATCH_AUTHORITY:'cloudflare',P0_CANARY_APPROVED:'yes'}});
  assert.equal(r.status,'SUCCESS_WITHOUT_VALID_EVIDENCE');assert.equal(await store.get('canary-proof'),undefined);
 });
 test('storage failure before durable commit prevents any POST',async()=>{
@@ -257,7 +257,7 @@ test('current API dispatch response binds returned run ID; legacy response stays
    assert.match(url,/\/actions\/workflows\/437800152\/dispatches$/);assert.equal(opts.method,'POST');
    assert.deepEqual(JSON.parse(opts.body),{ref:'main',inputs:{recovery_day:day,recovery_request_id:ID}});
    return status===200?response({workflow_run_id:101}):new Response(null,{status:204});
-  });
+  },{dispatchAuthority:'cloudflare'});
   assert.deepEqual(await gh.dispatch(DIGEST,s,ID),status===200?{state:'accepted',runId:101}:{state:'accepted'});
  }
 });
@@ -286,4 +286,34 @@ test('canary has no production writer, source credentials, or scheduled trigger'
 test('checked-in deployment defaults cannot dispatch and has no public endpoint',async()=>{
  const w=await readFile(new URL('../ops/p0-cloud-recovery/wrangler.toml',import.meta.url),'utf8');
  assert.match(w,/P0_MODE = "shadow"/);assert.match(w,/P0_CANARY_APPROVED = "no"/);assert.match(w,/P0_LIVE_RECOVERY_APPROVED = "no"/);assert.match(w,/P0_SINGLE_AUTHORITY_CONFIRMED = "no"/);assert.match(w,/workers_dev = false/);assert.match(w,/preview_urls = false/);assert.match(w,/new_sqlite_classes = \["RecoveryCoordinator"\]/);
+});
+
+
+test('missing, invalid, or retired dispatch authority blocks all write modes',async()=>{
+  for(const mode of ['apply','canary']){
+    for(const authority of [undefined,'none','python','unexpected']){
+      const store=new Store(),api=new API(store);await approved(store);
+      await assert.rejects(tick(store,api,{env:{...env,P0_MODE:mode,P0_DISPATCH_AUTHORITY:authority,P0_CANARY_APPROVED:'yes'}}),/DISPATCH_AUTHORITY_(?:INVALID|REQUIRED)/);
+      assert.equal(api.sent.length,0);
+    }
+  }
+});
+test('shadow uses read-only transport even with cloudflare flag',async()=>{
+  const store=new Store(),api=new API(store);let actual;
+  const result=await tick(store,api,{env:{...env,P0_MODE:'shadow'},apiFactory:(token,authority)=>{actual=authority;return api;}});
+  assert.equal(actual,'none');assert.equal(result.status,'SHADOW_WOULD_DISPATCH');assert.equal(api.sent.length,0);
+});
+test('transport refuses direct writes, unapproved dispatcher and non-pinned workflow',async()=>{
+  let calls=0;const fetcher=async()=>{calls++;return response({workflow_run_id:101});};
+  const readonly=new GitHub('fake',fetcher),active=new GitHub('fake',fetcher,{dispatchAuthority:'cloudflare'});
+  await assert.rejects(readonly.dispatch(DIGEST,s,ID),/GITHUB_WRITE_AUTHORITY_REQUIRED/);
+  await assert.rejects(active.request('/actions/workflows/437800152/dispatches',{method:'POST'}),/GITHUB_WRITE_AUTHORITY_REQUIRED/);
+  await assert.rejects(active.request('/contents/other',{method:'PUT'}),/GITHUB_WRITE_AUTHORITY_REQUIRED/);
+  await assert.rejects(active.dispatch({...DIGEST,id:123},s,ID),/DISPATCH_SCOPE_UNVERIFIED/);
+  await assert.rejects(active.dispatch({...CANARY,id:123},s,ID),/DISPATCH_SCOPE_UNVERIFIED/);
+  assert.equal(calls,0);
+});
+test('deployment default explicitly denies write authority',async()=>{
+ const w=await readFile(new URL('../ops/p0-cloud-recovery/wrangler.toml',import.meta.url),'utf8');
+ assert.match(w,/P0_DISPATCH_AUTHORITY = "none"/);
 });
