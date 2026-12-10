@@ -1,5 +1,6 @@
-import {DIGEST,CANARY,Unsafe,requireSafe,dayOf,slot,decide,requestKey,CAP} from './core.mjs';
+import {DIGEST,CANARY,Unsafe,requireSafe,dayOf,runSlot,decide,requestKey,CAP} from './core.mjs';
 import {GitHub} from './github.mjs';
+import {latestSlotAt} from './slot-key.mjs';
 const WEEK=7*86400000;
 const verified=s=>['VERIFIED_PRIMARY','VERIFIED_LATE_PRIMARY','VERIFIED_RECOVERY','VERIFIED_MANUAL','VERIFIED_OFF_SLOT'].includes(s);
 const intentKey=(scope,day)=>'intents:'+scope+':'+day;
@@ -7,15 +8,17 @@ const randomId=()=>crypto.randomUUID().replaceAll('-','');
 // storage is strongly consistent, single SQLite-backed Durable Object namespace.
 // No HTTP request is made inside a transaction; uncertain writes are never blindly retried.
 export async function runTick({storage,env,scheduledTime,clock=Date.now,apiFactory=(token,authority)=>new GitHub(token,fetch,{dispatchAuthority:authority}),uuid=randomId}){
-  const now=clock(),s=slot(dayOf(now)),mode=env.P0_MODE??'shadow';
+  const now=clock(),s=latestSlotAt(now),mode=env.P0_MODE??'shadow';
   requireSafe(['shadow','canary','apply'].includes(mode),'INVALID_MODE');
   const authority=env.P0_DISPATCH_AUTHORITY??'none';
   requireSafe(['none','cloudflare'].includes(authority),'DISPATCH_AUTHORITY_INVALID');
   if(mode!=='shadow')requireSafe(authority==='cloudflare','DISPATCH_AUTHORITY_REQUIRED');
-  requireSafe(Number.isFinite(scheduledTime)&&scheduledTime<=now+30000&&now-scheduledTime<=15*60000&&dayOf(scheduledTime)===s.day,'STALE_CRON_EVENT');
-  if(now<s.grace)return {status:'WITHIN_GRACE',day:s.day,mode};
+  requireSafe(Number.isSafeInteger(scheduledTime)&&scheduledTime<=now+30000&&now-scheduledTime<=15*60000&&latestSlotAt(scheduledTime).key===s.key,'STALE_CRON_EVENT');
+  // Before today's 08:12, the latest slot is yesterday and already expired.
+  if(dayOf(now)!==s.day)return {status:'SLOT_EXPIRED_NO_BACKFILL',day:s.day,slotKey:s.key,mode,paidRequests:0};
+  if(now<s.grace)return {status:'WITHIN_GRACE',day:s.day,slotKey:s.key,mode};
   const scope=mode==='canary'?'canary':'digest';
-  const result=(status,more={})=>({status,day:s.day,mode,paidRequests:0,...more});
+  const result=(status,more={})=>({status,day:s.day,slotKey:s.key,mode,paidRequests:0,...more});
   if(mode==='apply'){
     requireSafe(env.P0_LIVE_RECOVERY_APPROVED==='yes'&&env.P0_SINGLE_AUTHORITY_CONFIRMED==='yes','ACTIVATION_APPROVAL_REQUIRED');
     // Initial activation needs recent authenticated canary and production shadow proof.
@@ -30,6 +33,7 @@ export async function runTick({storage,env,scheduledTime,clock=Date.now,apiFacto
   }
   const api=apiFactory(env.P0_GITHUB_TOKEN,mode==='shadow'?'none':authority);
   const spec=await api.config(scope==='canary'?CANARY:DIGEST);
+  // Preserve the existing physical reservation key; the day is derived only from the canonical slot, never from calendar time. Retains prior reservations across deploys.
   const key=intentKey(scope,s.day);
   const intents=await storage.get(key)??[];
   requireSafe(Array.isArray(intents)&&intents.length<=CAP&&new Set(intents.map(x=>x.id)).size===intents.length,'JOURNAL_INVALID');
@@ -58,7 +62,7 @@ export async function runTick({storage,env,scheduledTime,clock=Date.now,apiFacto
     // Only inspect failure logs if a retry could actually be contemplated.
     let d=decide({slot:s,now:clock(),runs,intents,prefix:spec.prefix,cap:scope==='canary'?1:CAP,retryable});
     if(d.reason==='UNCLASSIFIED_OR_INTEGRITY_FAILURE'&&scope==='digest'){
-      for(const r of runs.filter(r=>r.status==='completed'&&r.conclusion!=='success'&&dayOf(Date.parse(r.created_at))===s.day&&['schedule','workflow_dispatch'].includes(r.event))){
+      for(const r of runs.filter(r=>r.status==='completed'&&r.conclusion!=='success'&&runSlot(r).key===s.key&&['schedule','workflow_dispatch'].includes(r.event))){
         if(await api.transient(r))retryable.add(r.id);
       }
       d=decide({slot:s,now:clock(),runs,intents,prefix:spec.prefix,retryable});
@@ -78,17 +82,17 @@ export async function runTick({storage,env,scheduledTime,clock=Date.now,apiFacto
   const id=uuid();
   requireSafe(/^[a-f0-9]{32}$/.test(id),'REQUEST_ID_INVALID');
   const reserved=await storage.transaction(async txn=>{
-    const at=clock();requireSafe(dayOf(at)===s.day&&at>=s.grace&&at<s.cutoff,'WINDOW_CHANGED');
+    const at=clock();requireSafe(latestSlotAt(at).key===s.key&&at>=s.grace&&at<s.cutoff,'WINDOW_CHANGED');
     const current=await txn.get(key)??[];
     requireSafe(Array.isArray(current)&&!current.some(i=>i.id===id),'JOURNAL_INVALID');
     const d=decide({slot:s,now:at,runs:second.runs,intents:current,prefix:spec.prefix,cap:scope==='canary'?1:CAP,retryable:second.retryable});
     if(d.action!=='DISPATCH')return false;
-    await txn.put(key,[...current,{id,at,state:'reserved'}]);return true;
+    await txn.put(key,[...current,{id,at,slotKey:s.key,state:'reserved'}]);return true;
   });
   if(!reserved)return result('RESERVATION_DENIED');
   // Ensure durable persistence before any external side effect.
   await storage.sync();
-  const before=clock();requireSafe(dayOf(before)===s.day&&before<s.cutoff,'WINDOW_CHANGED_AFTER_RESERVATION');
+  const before=clock();requireSafe(latestSlotAt(before).key===s.key&&before<s.cutoff,'WINDOW_CHANGED_AFTER_RESERVATION');
   const update=async next=>storage.transaction(async txn=>{
     const current=await txn.get(key);
     requireSafe(Array.isArray(current)&&current.some(i=>i.id===id),'RESERVATION_LOST');
