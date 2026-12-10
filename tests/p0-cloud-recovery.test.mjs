@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {deflateRawSync} from 'node:zlib';
 import {readFile} from 'node:fs/promises';
-import {DIGEST,CANARY,SOURCE,EVIDENCE,slot,utc,decide,requestKey,verifyDigestArchive,verifyCanaryArchive,unzip,sha256} from '../ops/p0-cloud-recovery/core.mjs';
+import {DIGEST,CANARY,SOURCE,EVIDENCE,slot,utc,runSlot,decide,requestKey,verifyDigestArchive,verifyCanaryArchive,unzip,sha256} from '../ops/p0-cloud-recovery/core.mjs';
 import {GitHub} from '../ops/p0-cloud-recovery/github.mjs';
 import {runTick} from '../ops/p0-cloud-recovery/service.mjs';
 
@@ -316,4 +316,12 @@ test('transport refuses direct writes, unapproved dispatcher and non-pinned work
 test('deployment default explicitly denies write authority',async()=>{
  const w=await readFile(new URL('../ops/p0-cloud-recovery/wrangler.toml',import.meta.url),'utf8');
  assert.match(w,/P0_DISPATCH_AUTHORITY = "none"/);
+});
+
+test('run slot uses actual start across midnight, not creation or start calendar date',()=>{
+ assert.equal(runSlot(run({created_at:day+'T23:55:00Z',run_started_at:'2026-12-08T00:05:00Z'})).key,s.key);
+ assert.equal(runSlot(run({created_at:day+'T23:55:00Z',run_started_at:'2026-12-08T08:12:00Z'})).key,slot('2026-12-08').key);
+});
+test('mismatched canonical reservation key fails closed',()=>{
+ assert.throws(()=>choice({intents:[{id:ID,state:'reserved',at:now-1000,slotKey:slot('2026-12-06').key}]}),/BAD_RESERVATION/);
 });
