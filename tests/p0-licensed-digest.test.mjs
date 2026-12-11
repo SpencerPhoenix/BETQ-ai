@@ -113,39 +113,40 @@ test('new artifact and receipt preserve true next-day time under prior slot path
 const base='a'.repeat(40),tree='b'.repeat(40),newTree='c'.repeat(40),commit='d'.repeat(40),other='e'.repeat(40);
 const preparedV2={path:'2026/12/10-nflverse.json',receipt:{...lateMeta,schema:2,kind:'P0_LICENSED_SCHEDULE_DIGEST_V2',utcDay:'2026-12-10',observedAt:'2026-12-11T01:30:10.000Z'}};
 function casMock({moved=false,conflict=false,wrongReadback=false,preexisting=false}={}){
- let head=base,headReads=0,patches=0,posts=0;
+ let head=base,mutations=0;
  const body=JSON.stringify(preparedV2.receipt,null,2)+'\n';
  const item=content=>Response.json({encoding:'base64',content:Buffer.from(content).toString('base64')});
  const fake=async(url,opts)=>{
-  const u=new URL(url),p=u.pathname.split('/repos/SpencerPhoenix/BETQ-ai')[1],method=opts.method;
-  if(p==='/git/ref/heads/evidence/p0-schedule-digests'){
-   headReads++;if(moved&&headReads===2)head=other;
-   return Response.json({ref:'refs/heads/evidence/p0-schedule-digests',object:{type:'commit',sha:head}});
+  const u=new URL(url);
+  if(u.pathname==='/graphql'){
+   mutations++;assert.equal(opts.method,'POST');
+   const input=JSON.parse(opts.body).variables.input;
+   assert.deepEqual(input.branch,{repositoryNameWithOwner:'SpencerPhoenix/BETQ-ai',branchName:'evidence/p0-schedule-digests'});
+   assert.equal(input.expectedHeadOid,base);
+   assert.deepEqual(input.fileChanges,{additions:[{path:preparedV2.path,contents:Buffer.from(body).toString('base64')}]});
+   if(moved)head=other;
+   if(head!==input.expectedHeadOid||conflict)return Response.json({errors:[{type:'STALE_DATA'}]});
+   head=commit;return Response.json({data:{createCommitOnBranch:{commit:{oid:commit}}}});
   }
+  const p=u.pathname.split('/repos/SpencerPhoenix/BETQ-ai')[1];
+  if(p==='/git/ref/heads/evidence/p0-schedule-digests')return Response.json({ref:'refs/heads/evidence/p0-schedule-digests',object:{type:'commit',sha:head}});
   if(p==='/contents/'+preparedV2.path){
    const ref=u.searchParams.get('ref');if(ref===base)return preexisting?item('other bytes'):new Response('',{status:404});
    if(ref===commit)return item(body);
    if(ref==='evidence/p0-schedule-digests')return item(wrongReadback?'other bytes':body);
   }
-  if(p==='/git/commits/'+base)return Response.json({tree:{sha:tree}});
-  if(p==='/git/trees'&&method==='POST'){posts++;assert.deepEqual(JSON.parse(opts.body),{base_tree:tree,tree:[{path:preparedV2.path,mode:'100644',type:'blob',content:body}]});return Response.json({sha:newTree});}
-  if(p==='/git/commits'&&method==='POST'){posts++;assert.deepEqual(JSON.parse(opts.body).parents,[base]);return Response.json({sha:commit});}
-  if(p==='/git/refs/heads/evidence/p0-schedule-digests'&&method==='PATCH'){
-   patches++;assert.deepEqual(JSON.parse(opts.body),{sha:commit,force:false});
-   if(conflict)return new Response('{}',{status:422});
-   head=commit;return Response.json({object:{sha:commit}});
-  }
   throw Error('unexpected mock request '+p);
  };
- return {fake,counts:()=>({patches,posts})};
+ return {fake,count:()=>mutations};
 }
-test('V2 CAS commits exact bytes and reads back the exact branch',async()=>{
+test('V2 exact expected-head CAS commits exact bytes and reads back branch',async()=>{
  const m=casMock();const r=await publishSlotDigest(preparedV2,{token:'mock',fetchImpl:m.fake});
- assert.equal(r.confirmed,true);assert.equal(r.commit,commit);assert.deepEqual(m.counts(),{patches:1,posts:2});
+ assert.equal(r.confirmed,true);assert.equal(r.commit,commit);assert.equal(m.count(),1);
 });
 test('V2 CAS branch move or prior evidence prevents overwrite',async()=>{
- for(const opt of [{moved:true},{preexisting:true}]){const m=casMock(opt);await assert.rejects(publishSlotDigest(preparedV2,{token:'mock',fetchImpl:m.fake}),/P0_DIGEST_(BRANCH_MOVED|DATE_ALREADY_SEALED)/);assert.equal(m.counts().patches,0);}
+ const moved=casMock({moved:true});await assert.rejects(publishSlotDigest(preparedV2,{token:'mock',fetchImpl:moved.fake}),/P0_DIGEST_CAS_REFUSED/);assert.equal(moved.count(),1);
+ const existing=casMock({preexisting:true});await assert.rejects(publishSlotDigest(preparedV2,{token:'mock',fetchImpl:existing.fake}),/P0_DIGEST_DATE_ALREADY_SEALED/);assert.equal(existing.count(),0);
 });
 test('V2 CAS conflict and remote readback mismatch never claim confirmed publication',async()=>{
- for(const opt of [{conflict:true},{wrongReadback:true}]){const m=casMock(opt);await assert.rejects(publishSlotDigest(preparedV2,{token:'mock',fetchImpl:m.fake}),/P0_DIGEST_(GITHUB_WRITE_422|REMOTE_READBACK_MISMATCH)/);}
+ for(const opt of [{conflict:true},{wrongReadback:true}]){const m=casMock(opt);await assert.rejects(publishSlotDigest(preparedV2,{token:'mock',fetchImpl:m.fake}),/P0_DIGEST_(CAS_REFUSED|REMOTE_READBACK_MISMATCH)/);}
 });
