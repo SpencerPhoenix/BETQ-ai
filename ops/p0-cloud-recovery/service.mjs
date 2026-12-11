@@ -2,7 +2,7 @@ import {DIGEST,CANARY,Unsafe,requireSafe,dayOf,runSlot,decide,requestKey,CAP} fr
 import {GitHub} from './github.mjs';
 import {latestSlotAt} from './slot-key.mjs';
 const WEEK=7*86400000;
-const verified=s=>['VERIFIED_PRIMARY','VERIFIED_LATE_PRIMARY','VERIFIED_RECOVERY','VERIFIED_MANUAL','VERIFIED_OFF_SLOT'].includes(s);
+const verified=s=>['VERIFIED_PRIMARY','VERIFIED_LATE_PRIMARY','VERIFIED_LATE_PRIMARY_AFTER_CUTOFF','VERIFIED_RECOVERY','VERIFIED_LATE_RECOVERED','VERIFIED_RECOVERY_REQUESTED','VERIFIED_MANUAL','VERIFIED_OFF_SLOT'].includes(s);
 const intentKey=(scope,day)=>'intents:'+scope+':'+day;
 const randomId=()=>crypto.randomUUID().replaceAll('-','');
 // storage is strongly consistent, single SQLite-backed Durable Object namespace.
@@ -14,8 +14,8 @@ export async function runTick({storage,env,scheduledTime,clock=Date.now,apiFacto
   requireSafe(['none','cloudflare'].includes(authority),'DISPATCH_AUTHORITY_INVALID');
   if(mode!=='shadow')requireSafe(authority==='cloudflare','DISPATCH_AUTHORITY_REQUIRED');
   requireSafe(Number.isSafeInteger(scheduledTime)&&scheduledTime<=now+30000&&now-scheduledTime<=15*60000&&latestSlotAt(scheduledTime).key===s.key,'STALE_CRON_EVENT');
-  // Before today's 08:12, the latest slot is yesterday and already expired.
-  if(dayOf(now)!==s.day)return {status:'SLOT_EXPIRED_NO_BACKFILL',day:s.day,slotKey:s.key,mode,paidRequests:0};
+  // The prior slot remains readable until the next scheduled instant; decide() never dispatches after cutoff.
+  if(mode==='canary'&&dayOf(now)!==s.day)return {status:'SLOT_EXPIRED_NO_BACKFILL',day:s.day,slotKey:s.key,mode,paidRequests:0};
   if(now<s.grace)return {status:'WITHIN_GRACE',day:s.day,slotKey:s.key,mode};
   const scope=mode==='canary'?'canary':'digest';
   const result=(status,more={})=>({status,day:s.day,slotKey:s.key,mode,paidRequests:0,...more});
@@ -41,7 +41,8 @@ export async function runTick({storage,env,scheduledTime,clock=Date.now,apiFacto
     if(scope==='digest'){
       const receipt=await api.receipt(s);
       if(receipt){
-        const proof=await api.verifyReceipt(receipt,s,spec);
+        let proof=await api.verifyReceipt(receipt,s,spec);
+        if(proof.status==='VERIFIED_RECOVERY_REQUESTED'&&intents.some(i=>i.id===proof.requestId&&(!i.runId||i.runId===proof.runId)&&i.state!=='rejected'))proof={...proof,status:Date.parse(proof.completedAt)<=s.target?'VERIFIED_RECOVERY':'VERIFIED_LATE_RECOVERED'};
         if(mode==='shadow'&&verified(proof.status))await storage.put('shadow-proof',{...proof,verifiedAt:clock(),day:s.day});
         return {proof};
       }
