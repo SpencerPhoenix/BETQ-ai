@@ -4,20 +4,25 @@ import {readFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {SCHEDULE_URL,validateRegularSeasonInventory} from './snapshot-nflverse-schedule.mjs';
+import {assertSlotObservation,assertSameSlotMetadata,SLOT_METADATA_FIELDS} from '../ops/p0-cloud-recovery/slot-key.mjs';
 const REPO='SpencerPhoenix/BETQ-ai',BRANCH='evidence/p0-schedule-digests';
 const sha256=b=>createHash('sha256').update(b).digest('hex');
 const validHash=s=>/^[a-f0-9]{64}$/.test(s);
-export async function prepareDigest(directory,{runId,runAttempt}={}){
+export async function prepareDigest(directory,{runId,runAttempt,metadata=null}={}){
  const dir=resolve(directory),snapshot=await readFile(join(dir,'schedule.json')),
   sums=await readFile(join(dir,'SHA256SUMS.txt'),'utf8'),receipt=JSON.parse(await readFile(join(dir,'receipt.json'),'utf8'));
  if(sums!==sha256(snapshot)+'  schedule.json\n'||!validHash(receipt.upstreamBodySha256)||receipt.snapshotSha256!==sha256(snapshot))throw Error('P0_DIGEST_ARTIFACT_MISMATCH');
  const obj=JSON.parse(snapshot.toString('utf8')),date=receipt.utcDay;
  validateRegularSeasonInventory(obj.games,obj.season);
- if(!/^20\d{2}-\d{2}-\d{2}$/.test(date)||typeof obj.capturedAt!=='string'||!Number.isFinite(Date.parse(obj.capturedAt))||new Date(obj.capturedAt).toISOString()!==obj.capturedAt||obj.capturedAt.slice(0,10)!==date||receipt.sourceObservedAt!==obj.capturedAt||obj.kind!=='BETQ_NFLVERSE_SCHEDULE_VINTAGE_V1'||obj.source?.bodySha256!==receipt.upstreamBodySha256||obj.source.url!==SCHEDULE_URL||receipt.source!=='nflverse'||
+ if(metadata){const slot=assertSlotObservation(metadata,obj.capturedAt);assertSameSlotMetadata(metadata,receipt);
+ if(date!==slot.day||receipt.observationUtcDay!==obj.capturedAt.slice(0,10)||metadata.githubRunId!==Number(runId)||metadata.runAttempt!==Number(runAttempt)||obj.season!==Number(date.slice(0,4))-(Number(date.slice(5,7))<3?1:0))throw Error('P0_DIGEST_SLOT_IDENTITY_INVALID');
+ }else if(receipt.slotKey!==undefined)throw Error('P0_DIGEST_SLOT_METADATA_REQUIRED');
+ if(!/^20\d{2}-\d{2}-\d{2}$/.test(date)||typeof obj.capturedAt!=='string'||!Number.isFinite(Date.parse(obj.capturedAt))||new Date(obj.capturedAt).toISOString()!==obj.capturedAt||(!metadata&&obj.capturedAt.slice(0,10)!==date)||receipt.sourceObservedAt!==obj.capturedAt||obj.kind!=='BETQ_NFLVERSE_SCHEDULE_VINTAGE_V1'||obj.source?.bodySha256!==receipt.upstreamBodySha256||obj.source.url!==SCHEDULE_URL||receipt.source!=='nflverse'||
   obj.games?.length!==receipt.fixtureCount||!Array.isArray(obj.games)||!validHash(receipt.snapshotSha256))throw Error('P0_DIGEST_RECEIPT_INVALID');
  if(!/^\d+$/.test(String(runId))||!/^\d+$/.test(String(runAttempt)))throw Error('P0_DIGEST_RUN_ID_INVALID');
  return {path:date.slice(0,4)+'/'+date.slice(5,7)+'/'+date.slice(8,10)+'-nflverse.json',
-  receipt:{schema:1,kind:'P0_LICENSED_SCHEDULE_DIGEST_V1',utcDay:date,observedAt:obj.capturedAt,
+  receipt:{schema:metadata?2:1,kind:metadata?'P0_LICENSED_SCHEDULE_DIGEST_V2':'P0_LICENSED_SCHEDULE_DIGEST_V1',utcDay:date,observedAt:obj.capturedAt,
+   ...(metadata?{observationUtcDay:obj.capturedAt.slice(0,10),...Object.fromEntries(SLOT_METADATA_FIELDS.map(k=>[k,metadata[k]]))}:{}),
    snapshotSha256:receipt.snapshotSha256,upstreamBodySha256:receipt.upstreamBodySha256,
    githubRunId:Number(runId),runAttempt:Number(runAttempt),season:obj.season,fixtureCount:receipt.fixtureCount,
    sourceUrl:obj.source.url,attribution:obj.source.attribution,licenseUrl:obj.source.licenseUrl,
@@ -49,7 +54,9 @@ export async function publishDigest(prepared,{fetchImpl=fetch,token}={}){
 async function main(){
  if(process.env.GITHUB_REPOSITORY!==REPO||process.env.GITHUB_REF!=='refs/heads/main'||
   !['schedule','workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME))throw Error('P0_DIGEST_SCOPE_INVALID');
- const prepared=await prepareDigest(process.env.P0_SNAPSHOT_DIR,{runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT});
+ const metadata=JSON.parse(process.env.P0_SLOT_METADATA||'null');
+ if(!metadata)throw Error('P0_DIGEST_SLOT_METADATA_REQUIRED');
+ const prepared=await prepareDigest(process.env.P0_SNAPSHOT_DIR,{runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT,metadata});
  const result=await publishDigest(prepared,{token:process.env.GITHUB_TOKEN});
  console.log(JSON.stringify({...result,sha256:prepared.receipt.snapshotSha256,paidOddsRequests:0}));
 }
