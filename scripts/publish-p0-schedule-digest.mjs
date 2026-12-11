@@ -51,7 +51,7 @@ export async function publishDigest(prepared,{fetchImpl=fetch,token}={}){
  const after=await check();if(after!==content)throw Error('P0_DIGEST_REMOTE_READBACK_MISMATCH');
  return {alreadySealed:false,path,confirmed:true};
 }
-// V2 publisher: compare-and-swap the exact branch head, never a force push.
+// V2 publisher: atomic expectedHeadOid compare-and-swap, never a force push.
 // Legacy publishDigest is retained for historical offline contract tests.
 export async function publishSlotDigest(prepared,{fetchImpl=fetch,token}={}){
  if(!token)throw Error('P0_DIGEST_TOKEN_MISSING');
@@ -70,18 +70,20 @@ export async function publishSlotDigest(prepared,{fetchImpl=fetch,token}={}){
  const check=async(ref)=>{const item=await api('/contents/'+path+'?ref='+encodeURIComponent(ref),{allowMissing:true});if(item===null)return null;if(item.encoding!=='base64'||typeof item.content!=='string')throw Error('P0_DIGEST_UNEXPECTED_RESPONSE');return Buffer.from(item.content.replace(/\s/g,''),'base64').toString('utf8');};
  const base=await readHead(),before=await check(base);
  if(before!==null){if(before!==body)throw Error('P0_DIGEST_DATE_ALREADY_SEALED');if(await readHead()!==base||await check(BRANCH)!==body)throw Error('P0_DIGEST_REMOTE_READBACK_MISMATCH');return {alreadySealed:true,path,confirmed:true};}
- const parent=await api('/git/commits/'+base);
- if(!sha(parent.tree?.sha))throw Error('P0_DIGEST_BRANCH_UNVERIFIED');
- const tree=await api('/git/trees',{method:'POST',data:{base_tree:parent.tree.sha,tree:[{path,mode:'100644',type:'blob',content:body}]}});
- if(!sha(tree.sha))throw Error('P0_DIGEST_TREE_INVALID');
- const commit=await api('/git/commits',{method:'POST',data:{message:'Anchor nflverse schedule slot '+r.slotKey,tree:tree.sha,parents:[base]}});
- if(!sha(commit.sha))throw Error('P0_DIGEST_COMMIT_INVALID');
- if(await check(commit.sha)!==body)throw Error('P0_DIGEST_CANDIDATE_MISMATCH');
- if(await readHead()!==base)throw Error('P0_DIGEST_BRANCH_MOVED');
- // GitHub rejects non-fast-forward updates; force=false closes the read/update race.
- const updated=await api('/git/refs/heads/'+BRANCH,{method:'PATCH',data:{sha:commit.sha,force:false}});
- if(updated.object?.sha!==commit.sha||await readHead()!==commit.sha||await check(BRANCH)!==body)throw Error('P0_DIGEST_REMOTE_READBACK_MISMATCH');
- return {alreadySealed:false,path,confirmed:true,commit:commit.sha};
+ // The mutation atomically checks the exact expected head (including a rewind).
+ // The file was proven absent at that immutable commit. No fallback to PUT.
+ const mutation=await fetchImpl('https://api.github.com/graphql',{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(15000),body:JSON.stringify({
+  query:'mutation Anchor($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
+  variables:{input:{branch:{repositoryNameWithOwner:REPO,branchName:BRANCH},expectedHeadOid:base,message:{headline:'Anchor nflverse schedule slot '+r.slotKey},fileChanges:{additions:[{path,contents:Buffer.from(body).toString('base64')}]}}}
+ })});
+ if(!mutation.ok)throw Error('P0_DIGEST_GITHUB_WRITE_'+mutation.status);
+ const result=await mutation.json();
+ if(result.errors?.length)throw Error('P0_DIGEST_CAS_REFUSED');
+ const commit=result.data?.createCommitOnBranch?.commit?.oid;
+ if(!sha(commit))throw Error('P0_DIGEST_COMMIT_INVALID');
+ if(await check(commit)!==body||await readHead()!==commit||await check(BRANCH)!==body)throw Error('P0_DIGEST_REMOTE_READBACK_MISMATCH');
+ return {alreadySealed:false,path,confirmed:true,commit};
+
 }
 async function main(){
  if(process.env.GITHUB_REPOSITORY!==REPO||process.env.GITHUB_REF!=='refs/heads/main'||
