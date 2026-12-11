@@ -1,4 +1,5 @@
 import {REPO,EVIDENCE,SOURCE,DIGEST,CANARY,Unsafe,requireSafe,utc,dayOf,expectedSeason,requestKey,positive,isHash,decode,bounded,verifyDigestArchive,verifyCanaryArchive} from './core.mjs';
+import {assertSlotObservation,validateSlotMetadata,classifyPublication} from './slot-key.mjs';
 const ROOT='https://api.github.com/repos/'+REPO;
 const API_VERSION='2026-03-10';
 export class GitHub{
@@ -52,8 +53,8 @@ export class GitHub{
   }
   async runs(spec,s){
     // Include prior UTC day, since shared concurrency spans dates.
-    const prior=dayOf(s.start-86400000);
-    const rows=await this.pages('/actions/workflows/'+spec.id+'/runs?branch=main&created='+prior+'..'+s.day,'workflow_runs');
+    const prior=dayOf(s.start-86400000),through=dayOf(s.start+86400000);
+    const rows=await this.pages('/actions/workflows/'+spec.id+'/runs?branch=main&created='+prior+'..'+through,'workflow_runs');
     requireSafe(rows.every(r=>r.workflow_id===spec.id&&r.head_branch==='main'&&typeof r.status==='string'&&typeof r.event==='string'&&Number.isFinite(utc(r.created_at))),'RUN_SCOPE_MISMATCH');return rows;
   }
   async resource(path,max=1000000){
@@ -74,9 +75,12 @@ export class GitHub{
     return [a[0],await this.resource('/actions/artifacts/'+a[0].id+'/zip')];
   }
   async verifyReceipt(r,s,spec){
-    requireSafe(r.schema===1&&r.kind==='P0_LICENSED_SCHEDULE_DIGEST_V1'&&r.utcDay===s.day&&r.sourceUrl===SOURCE&&r.evidenceBranch===EVIDENCE&&r.paidOddsRequests===0&&r.forecastLedgerModified===false&&r.sourcePublicationTimeVerified===false&&r.independentExternalTimestamp===false&&r.fixtureCount===272&&r.season===expectedSeason(s.day)&&positive(r.githubRunId)&&positive(r.runAttempt)&&isHash(r.snapshotSha256)&&dayOf(utc(r.observedAt))===s.day,'BAD_PUBLISHED_RECEIPT');
+    const v2=r.schema===2&&r.kind==='P0_LICENSED_SCHEDULE_DIGEST_V2';
+    requireSafe((v2||(r.schema===1&&r.kind==='P0_LICENSED_SCHEDULE_DIGEST_V1'))&&r.utcDay===s.day&&r.sourceUrl===SOURCE&&r.evidenceBranch===EVIDENCE&&r.paidOddsRequests===0&&r.forecastLedgerModified===false&&r.sourcePublicationTimeVerified===false&&r.independentExternalTimestamp===false&&r.fixtureCount===272&&r.season===expectedSeason(s.day)&&positive(r.githubRunId)&&positive(r.runAttempt)&&isHash(r.snapshotSha256)&&(v2||dayOf(utc(r.observedAt))===s.day),'BAD_PUBLISHED_RECEIPT');
+    if(v2)requireSafe(assertSlotObservation(r,r.observedAt).key===s.key&&r.observationUtcDay===dayOf(utc(r.observedAt)),'BAD_PUBLISHED_RECEIPT');
     const run=await this.get('/actions/runs/'+r.githubRunId+'/attempts/'+r.runAttempt);
-    requireSafe(run.id===r.githubRunId&&run.run_attempt===r.runAttempt&&run.workflow_id===spec.id&&run.head_branch==='main'&&['schedule','workflow_dispatch'].includes(run.event)&&dayOf(utc(run.created_at))===s.day,'RECEIPT_RUN_MISMATCH');
+    requireSafe(run.id===r.githubRunId&&run.run_attempt===r.runAttempt&&run.workflow_id===spec.id&&run.head_branch==='main'&&['schedule','workflow_dispatch'].includes(run.event)&&(v2||dayOf(utc(run.created_at))===s.day),'RECEIPT_RUN_MISMATCH');
+    if(v2){const id=validateSlotMetadata(r);requireSafe(id.event===run.event&&id.started===utc(run.run_started_at)&&id.slot.key===s.key&&(id.trigger!=='recovery'||requestKey(run,s.day,spec.prefix)===r.requestId),'RECEIPT_RUN_MISMATCH');}
     if(run.status!=='completed')return {status:'PUBLICATION_IN_PROGRESS',runId:run.id};
     requireSafe(run.conclusion==='success'&&utc(run.run_started_at)>=utc(run.created_at)&&utc(r.observedAt)>=utc(run.run_started_at)&&utc(r.observedAt)<=utc(run.updated_at),'RECEIPT_RUN_UNVERIFIED');
     const jobs=await this.jobs(run);
@@ -86,8 +90,9 @@ export class GitHub{
     const snapshotJob=jobs.find(j=>j.name==='snapshot'),publishJob=jobs.find(j=>j.name==='publish');
     const completed=Math.max(utc(snapshotJob.completed_at),utc(publishJob.completed_at));
     requireSafe(utc(snapshotJob.started_at)<=utc(r.observedAt)&&utc(r.observedAt)<=utc(snapshotJob.completed_at)&&utc(publishJob.started_at)>=utc(snapshotJob.completed_at)&&completed<=utc(run.updated_at),'JOB_TIMING_MISMATCH');
-    const status=run.event==='schedule'?(utc(run.created_at)<s.start?'VERIFIED_OFF_SLOT':utc(run.run_started_at)<=s.grace&&completed<=s.grace?'VERIFIED_PRIMARY':'VERIFIED_LATE_PRIMARY'):requestKey(run,s.day,spec.prefix)?'VERIFIED_RECOVERY':'VERIFIED_MANUAL';
-    return {status,runId:run.id,attempt:run.run_attempt,artifactId:a.id,digest,observedAt:r.observedAt,fixtureCoverage:'STRUCTURAL_ONLY'};
+    let status=run.event==='schedule'?(utc(run.created_at)<s.start?'VERIFIED_OFF_SLOT':utc(run.run_started_at)<=s.grace&&completed<=s.grace?'VERIFIED_PRIMARY':'VERIFIED_LATE_PRIMARY'):requestKey(run,s.day,spec.prefix)?'VERIFIED_RECOVERY_REQUESTED':'VERIFIED_MANUAL';
+    if(v2){const classification=classifyPublication({slot:s,trigger:r.trigger,observedAt:r.observedAt,completedAt:new Date(completed).toISOString(),receiptVerified:true});status=classification==='ON_TIME_PRIMARY'?'VERIFIED_PRIMARY':classification==='LATE_PRIMARY'?'VERIFIED_LATE_PRIMARY':classification==='LATE_PRIMARY_AFTER_CUTOFF'?'VERIFIED_LATE_PRIMARY_AFTER_CUTOFF':r.trigger==='recovery'?'VERIFIED_RECOVERY_REQUESTED':'VERIFIED_MANUAL';}
+    return {status,runId:run.id,attempt:run.run_attempt,artifactId:a.id,digest,observedAt:r.observedAt,completedAt:new Date(completed).toISOString(),requestId:v2?r.requestId:requestKey(run,s.day,spec.prefix),slotKey:s.key,fixtureCoverage:'STRUCTURAL_ONLY'};
   }
   async verifyCanary(run,s,spec){
     const key=requestKey(run,s.day,spec.prefix);
@@ -120,7 +125,7 @@ export class GitHub{
     requireSafe(!this.#dispatchPath,'DISPATCH_IN_PROGRESS');
     this.#dispatchPath=dispatchPath;
     let r;
-    try{r=await this.request(dispatchPath,{method:'POST',payload:{ref:'main',inputs:{recovery_day:s.day,recovery_request_id:key}},allowed:[200,204,429]});}
+    try{r=await this.request(dispatchPath,{method:'POST',payload:{ref:'main',inputs:spec.id===DIGEST.id?{slot_key:s.key,request_id:key}:{recovery_day:s.day,recovery_request_id:key}},allowed:[200,204,429]});}
     finally{this.#dispatchPath=null;}
     if(r.status===429)return {state:'rejected'};
     if(r.status===204)return {state:'accepted'};
