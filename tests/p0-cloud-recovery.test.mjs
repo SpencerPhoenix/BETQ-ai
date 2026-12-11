@@ -325,3 +325,24 @@ test('run slot uses actual start across midnight, not creation or start calendar
 test('mismatched canonical reservation key fails closed',()=>{
  assert.throws(()=>choice({intents:[{id:ID,state:'reserved',at:now-1000,slotKey:slot('2026-12-06').key}]}),/BAD_RESERVATION/);
 });
+
+const v2LateMetadata={slotKey:s.key,trigger:'primary',eventName:'schedule',schedule:'12 8 * * *',requestId:null,executionStartedAt:'2026-12-08T01:29:58Z',githubRunId:100,runAttempt:1};
+const lateFixture=(change=()=>{})=>digestFixture((o,r,l)=>{
+ const observedAt='2026-12-08T01:30:10.000Z';
+ o.capturedAt=observedAt;
+ Object.assign(r,v2LateMetadata,{schema:2,kind:'P0_LICENSED_SCHEDULE_DIGEST_V2',observedAt,observationUtcDay:'2026-12-08'});
+ Object.assign(l,v2LateMetadata,{sourceObservedAt:observedAt,observationUtcDay:'2026-12-08'});change(o,r,l);
+});
+test('V2 verifier accepts exact next-day bytes for genuine late primary, never on-time',async()=>{
+ const {bytes,r,a}=lateFixture(),gh=new GitHub('fake');
+ gh.get=async()=>run({conclusion:'success',created_at:v2LateMetadata.executionStartedAt,run_started_at:v2LateMetadata.executionStartedAt,updated_at:'2026-12-08T01:30:25Z'});
+ gh.jobs=async()=>[{name:'snapshot',conclusion:'success',started_at:'2026-12-08T01:30:00Z',completed_at:'2026-12-08T01:30:14Z'},{name:'publish',conclusion:'success',started_at:'2026-12-08T01:30:15Z',completed_at:'2026-12-08T01:30:25Z'}];
+ gh.artifact=async()=>[a,bytes];
+ const proof=await gh.verifyReceipt(r,s,DIGEST);
+ assert.equal(proof.status,'VERIFIED_LATE_PRIMARY_AFTER_CUTOFF');assert.equal(proof.observedAt,r.observedAt);assert.equal(proof.slotKey,s.key);
+});
+test('V2 verifier rejects altered observation day or run metadata even with recomputed hashes',async()=>{
+ for(const change of [(o,r,l)=>{l.observationUtcDay=day;},(o,r,l)=>{l.runAttempt=2;}]){
+  const {bytes,r,a}=lateFixture(change);await assert.rejects(verifyDigestArchive(bytes,a,r,s),/(?:OBSERVATION_IDENTITY_MISMATCH|SLOT_METADATA_MISMATCH)/);
+ }
+});
