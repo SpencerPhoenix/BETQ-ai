@@ -255,7 +255,7 @@ test('current API dispatch response binds returned run ID; legacy response stays
  for(const status of [200,204]){
   const gh=new GitHub('fake',async(url,opts)=>{
    assert.match(url,/\/actions\/workflows\/437800152\/dispatches$/);assert.equal(opts.method,'POST');
-   assert.deepEqual(JSON.parse(opts.body),{ref:'main',inputs:{recovery_day:day,recovery_request_id:ID}});
+   assert.deepEqual(JSON.parse(opts.body),{ref:'main',inputs:{slot_key:s.key,request_id:ID}});
    return status===200?response({workflow_run_id:101}):new Response(null,{status:204});
   },{dispatchAuthority:'cloudflare'});
   assert.deepEqual(await gh.dispatch(DIGEST,s,ID),status===200?{state:'accepted',runId:101}:{state:'accepted'});
