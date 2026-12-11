@@ -98,3 +98,28 @@ test('duplicate dispatch after early wait uses fresh ledger, blocks duplicate ca
  }
  assert.equal(completed.events.length,3);
 });
+
+
+// Exercise the real CLI and default clock/sleep on the PR's GitHub-hosted
+// integrity runner. Only synthetic scope data; no GitHub token, fetch,
+// reservation, publication, official feed, or model evaluation.
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {fileURLToPath} from 'node:url';
+const exec=promisify(execFile);
+const cli=fileURLToPath(new URL('../scripts/model-collector-window-preflight.mjs',import.meta.url));
+test('real wall-clock runner invokes preflight and cannot release before synthetic O',{timeout:25000},async()=>{
+ const launched=Date.now(),open=launched+6000;
+ const target={...first,kickoff:iso(open+90*MIN)};
+ const env={PATH:process.env.PATH??'',P0_FIXTURE_WINDOWS:JSON.stringify([target]),P0_EXPECTED_RELEASE_SHA:sha,BETQ_MODEL_ONLY_RELEASE_SHA:sha};
+ const {stdout,stderr}=await exec(process.execPath,[cli],{env,timeout:20000,maxBuffer:16384});
+ const finished=Date.now(),proof=JSON.parse(stdout.trim());
+ const observed=Date.parse(proof.observedAt);
+ assert.equal(stderr,'');
+ assert.equal(proof.status,'SCOPED_WINDOW_OPEN');
+ assert.deepEqual(proof.fixtureIds,[first.gameId]);
+ assert.ok(observed>=open&&observed<open+45*MIN,'real preflight must return inside the synthetic window');
+ assert.ok(finished>=observed&&finished-launched>=6000,'real wall clock must actually have waited');
+ const latenessMs=observed-open;
+ console.log(JSON.stringify({kind:'P0_REAL_RUNNER_WAIT_V1',launchedAt:iso(launched),syntheticWindowOpen:iso(open),preflightReleasedAt:proof.observedAt,processFinishedAt:iso(finished),elapsedMs:finished-launched,latenessMs,syntheticOnly:true,paidRequests:0}));
+});
