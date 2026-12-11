@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {emptyModelLedger,validateModelLedger} from '../src/scheduled-model-ledger.mjs';
+import {emptyModelLedger,validateModelLedger,ledgerEvent} from '../src/scheduled-model-ledger.mjs';
 import {receiptDigest} from '../src/model-only-receipt.mjs';
-import {makeLegacyPin,migrateLegacyLedger,validateVersionedLedger,assertVersionedAppend,appendBinding,appendWindow,appendWindowRecord,historicalLedgerBytes,historicalEventIndex} from '../src/model-ledger-v2.mjs';
+import {makeLegacyPin,migrateLegacyLedger,validateVersionedLedger,assertVersionedAppend,appendBinding,appendWindow,appendWindowRecord,historicalLedgerBytes,historicalEventIndex,verifyLegacyExtension,readLedgerVersion} from '../src/model-ledger-v2.mjs';
 const bytes=await readFile(new URL('./fixtures/p0-ledger-v1-migration-baseline.json',import.meta.url));
 const sourceCommit='fadb291a1bf9c54995e82b400a3f9064943c7f02',blobSha='7cdec5d0decaa7e47edf9524c7a6e1caaddd1843';
 const pin=makeLegacyPin(bytes,{sourceCommit,blobSha});
@@ -85,4 +85,24 @@ test('verified flex creates a new version; prior window cannot capture after rev
  assert.throws(()=>appendWindowRecord(next,rinput({...b,id:receiptDigest(b)}),ep),/V2_WINDOW_REVISED/);
  assert.throws(()=>appendWindow(l,{...revised,game:{...revised.game,providerGameId:'wrong-provider'}},ep),/V2_WINDOW_REVISION_UNVERIFIED/);
  assert.throws(()=>appendWindow(l,{...revised,windowVersion:1},ep),/V2_WINDOW_VERSION_INVALID/);
+});
+
+test('cutover can re-pin a newer V1 ledger only after exact historical record verification',()=>{
+ const newer=structuredClone(original),t=Date.parse(original.events.at(-1).at)+1000;
+ ledgerEvent(newer,'RUN',null,{runKey:'999.1',failedWeeks:[],phase:'OFFLINE_TEST_ONLY'},t);
+ const next=Buffer.from(JSON.stringify(newer,null,2)+'\n');
+ assert.deepEqual(verifyLegacyExtension(bytes,next),{historicalEventsVerified:341,historicalArtifactsVerified:4,newEvents:1});
+ const reserialized=Buffer.from(JSON.stringify(newer));
+ validateModelLedger(JSON.parse(reserialized));
+ assert.throws(()=>verifyLegacyExtension(bytes,reserialized),/V2_LEGACY_EVENT_BYTES_CHANGED/);
+ const altered=Buffer.from(bytes.toString('utf8').replace('"type": "RUN"','"type":  "RUN"'));
+ assert.deepEqual(JSON.parse(altered),original);
+ assert.throws(()=>verifyLegacyExtension(bytes,altered),/V2_LEGACY_EVENT_BYTES_CHANGED/);
+});
+test('new read adapter accepts old schema without rewriting and requires an independent V2 pin',()=>{
+ assert.equal(readLedgerVersion(bytes).schema,1);
+ const v2=migrateLegacyLedger(bytes,pin),raw=Buffer.from(JSON.stringify(v2));
+ assert.equal(readLedgerVersion(raw,pin).schema,2);
+ assert.equal(readLedgerVersion(raw,pin).legacy.events.length,341);
+ assert.throws(()=>readLedgerVersion(raw),/V2_LEGACY_PIN_REQUIRED/);
 });
