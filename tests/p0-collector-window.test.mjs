@@ -56,3 +56,45 @@ test('new publication guard enforces K-10 on exact suffix, old events untouched'
  assert.throws(()=>assertPublicationRunway(ds,K-10*MIN),/CUSTODY_DEADLINE_ELAPSED/);
  assert.throws(()=>newPublicationDeadlines({events:[cap]},{events:[cap,{...newCustody,at:iso(K-10*MIN)}]}),/CUSTODY_DEADLINE_ELAPSED/);
 });
+
+test('exact 15-minute early admission waits 900 seconds in a fake clock; no callback until open',async()=>{
+ let now=O-15*MIN,elapsed=0,calls=0;
+ const released=[];
+ await waitForWindow(scope(),{clock:()=>now,sleep:async ms=>{
+  assert.ok(now<O);assert.ok(ms>0&&ms<=1000&&now+ms<=O);
+  calls++;elapsed+=ms;now+=ms;
+ }});
+ released.push(now);
+ assert.equal(elapsed,900000);assert.equal(calls,900);
+ assert.deepEqual(released,[O]);assert.doesNotThrow(()=>assertWindowOpen(scope(),now));
+});
+test('at exact open performs zero sleep; after exact close and 15m+1ms early both fail',async()=>{
+ const never=async()=>assert.fail('must not wait');
+ await waitForWindow(scope(),{clock:()=>O,sleep:never});
+ await assert.rejects(waitForWindow(scope(),{clock:()=>C+1,sleep:never}),/P0_WINDOW_CLOSED/);
+ await assert.rejects(waitForWindow(scope(),{clock:()=>O-15*MIN-1,sleep:never}),/P0_WINDOW_TOO_EARLY/);
+});
+test('forward wake at close or backward clock never releases the scoped runner',async()=>{
+ let now=O-1000;
+ await assert.rejects(waitForWindow(scope(),{clock:()=>now,sleep:async()=>{now=C;}}),/P0_WINDOW_CLOCK_STALLED_OR_DELAYED|P0_WINDOW_CLOSED/);
+ now=O-1000;
+ await assert.rejects(waitForWindow(scope(),{clock:()=>now,sleep:async()=>{now-=1;}}),/P0_WINDOW_CLOCK_STALLED_OR_DELAYED/);
+});
+test('duplicate dispatch after early wait uses fresh ledger, blocks duplicate capture and preserves historical miss',async()=>{
+ let now=O-15*MIN;
+ const prior={events:[{type:'MISSED',gameId:first.gameId,at:iso(O-1)}]};
+ await waitForWindow(scope(),{clock:()=>now,sleep:async ms=>{now+=ms;}});
+ const actual={events:[...prior.events,{type:'CUSTODY',gameId:'2026_14_BUF_GB'}]};
+ const copy=structuredClone(actual);
+ const result=selectScopedReceipts(scope(),[receipt],actual,now);
+ assert.deepEqual(result.receipts,[]);
+ assert.equal(result.outcomes[0].status,'SKIPPED_EXISTING_TERMINAL');
+ assert.deepEqual(actual,copy);
+ const completed={events:[{type:'RESERVED',gameId:first.gameId},{type:'CAPTURED',gameId:first.gameId},{type:'CUSTODY',gameId:first.gameId}]};
+ for(let i=0;i<2;i++){
+  const repeated=selectScopedReceipts(scope(),[receipt],completed,now);
+  assert.deepEqual(repeated.receipts,[]);
+  assert.equal(repeated.outcomes[0].status,'SKIPPED_ALREADY_CAPTURED');
+ }
+ assert.equal(completed.events.length,3);
+});
