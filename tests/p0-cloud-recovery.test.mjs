@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {deflateRawSync} from 'node:zlib';
 import {readFile} from 'node:fs/promises';
-import {DIGEST,CANARY,SOURCE,EVIDENCE,slot,utc,decide,requestKey,verifyDigestArchive,verifyCanaryArchive,unzip,sha256} from '../ops/p0-cloud-recovery/core.mjs';
+import {DIGEST,CANARY,SOURCE,EVIDENCE,slot,utc,runSlot,decide,requestKey,verifyDigestArchive,verifyCanaryArchive,unzip,sha256} from '../ops/p0-cloud-recovery/core.mjs';
 import {GitHub} from '../ops/p0-cloud-recovery/github.mjs';
 import {runTick} from '../ops/p0-cloud-recovery/service.mjs';
 
@@ -73,7 +73,7 @@ class Store {
 const proof={status:'VERIFIED_PRIMARY',runId:100,attempt:1,artifactId:20,digest:'a'.repeat(64)};
 const canaryProof={status:'VERIFIED_CANARY',runId:201,attempt:1,artifactId:21,requestId:ID,digest:'b'.repeat(64),day};
 async function approved(store,at=now){await store.put('shadow-proof',{...proof,verifiedAt:at});await store.put('canary-proof',{...canaryProof,verifiedAt:at});}
-const env={P0_MODE:'apply',P0_LIVE_RECOVERY_APPROVED:'yes',P0_SINGLE_AUTHORITY_CONFIRMED:'yes',P0_GITHUB_TOKEN:'test-only'};
+const env={P0_MODE:'apply',P0_DISPATCH_AUTHORITY:'cloudflare',P0_LIVE_RECOVERY_APPROVED:'yes',P0_SINGLE_AUTHORITY_CONFIRMED:'yes',P0_GITHUB_TOKEN:'test-only'};
 class API {
  constructor(store,change={}){this.store=store;this.sent=[];this.history=[];Object.assign(this,change);}
  async config(spec){return {...spec,id:spec.id??123};}
@@ -140,8 +140,8 @@ test('late primary appearing between observations suppresses dispatch',async()=>
 });
 test('canary is isolated, approved separately, and verified from its own reserved request',async()=>{
  const store=new Store(),api=new API(store);
- const canaryEnv={P0_MODE:'canary',P0_CANARY_APPROVED:'yes'};
- await assert.rejects(tick(store,api,{env:{P0_MODE:'canary'}}),/CANARY_APPROVAL_REQUIRED/);
+ const canaryEnv={P0_MODE:'canary',P0_DISPATCH_AUTHORITY:'cloudflare',P0_CANARY_APPROVED:'yes'};
+ await assert.rejects(tick(store,api,{env:{P0_MODE:'canary',P0_DISPATCH_AUTHORITY:'cloudflare'}}),/CANARY_APPROVAL_REQUIRED/);
  assert.equal((await tick(store,api,{env:canaryEnv})).status,'DISPATCH_ACCEPTED_UNVERIFIED');
  assert.deepEqual(await store.get('intents:digest:'+day),undefined);
  api.history=[run({id:201,workflow_id:123,event:'workflow_dispatch',display_title:'P0 canary '+day+' #'+ID,conclusion:'success'})];
@@ -150,7 +150,7 @@ test('canary is isolated, approved separately, and verified from its own reserve
 });
 test('canary does not approve an unrelated manual success',async()=>{
  const store=new Store(),api=new API(store,{history:[run({workflow_id:123,event:'workflow_dispatch',display_title:'P0 canary '+day+' #'+ID,conclusion:'success'})]});
- const r=await tick(store,api,{env:{P0_MODE:'canary',P0_CANARY_APPROVED:'yes'}});
+ const r=await tick(store,api,{env:{P0_MODE:'canary',P0_DISPATCH_AUTHORITY:'cloudflare',P0_CANARY_APPROVED:'yes'}});
  assert.equal(r.status,'SUCCESS_WITHOUT_VALID_EVIDENCE');assert.equal(await store.get('canary-proof'),undefined);
 });
 test('storage failure before durable commit prevents any POST',async()=>{
@@ -255,9 +255,9 @@ test('current API dispatch response binds returned run ID; legacy response stays
  for(const status of [200,204]){
   const gh=new GitHub('fake',async(url,opts)=>{
    assert.match(url,/\/actions\/workflows\/437800152\/dispatches$/);assert.equal(opts.method,'POST');
-   assert.deepEqual(JSON.parse(opts.body),{ref:'main',inputs:{recovery_day:day,recovery_request_id:ID}});
+   assert.deepEqual(JSON.parse(opts.body),{ref:'main',inputs:{slot_key:s.key,request_id:ID}});
    return status===200?response({workflow_run_id:101}):new Response(null,{status:204});
-  });
+  },{dispatchAuthority:'cloudflare'});
   assert.deepEqual(await gh.dispatch(DIGEST,s,ID),status===200?{state:'accepted',runId:101}:{state:'accepted'});
  }
 });
@@ -286,4 +286,63 @@ test('canary has no production writer, source credentials, or scheduled trigger'
 test('checked-in deployment defaults cannot dispatch and has no public endpoint',async()=>{
  const w=await readFile(new URL('../ops/p0-cloud-recovery/wrangler.toml',import.meta.url),'utf8');
  assert.match(w,/P0_MODE = "shadow"/);assert.match(w,/P0_CANARY_APPROVED = "no"/);assert.match(w,/P0_LIVE_RECOVERY_APPROVED = "no"/);assert.match(w,/P0_SINGLE_AUTHORITY_CONFIRMED = "no"/);assert.match(w,/workers_dev = false/);assert.match(w,/preview_urls = false/);assert.match(w,/new_sqlite_classes = \["RecoveryCoordinator"\]/);
+});
+
+
+test('missing, invalid, or retired dispatch authority blocks all write modes',async()=>{
+  for(const mode of ['apply','canary']){
+    for(const authority of [undefined,'none','python','unexpected']){
+      const store=new Store(),api=new API(store);await approved(store);
+      await assert.rejects(tick(store,api,{env:{...env,P0_MODE:mode,P0_DISPATCH_AUTHORITY:authority,P0_CANARY_APPROVED:'yes'}}),/DISPATCH_AUTHORITY_(?:INVALID|REQUIRED)/);
+      assert.equal(api.sent.length,0);
+    }
+  }
+});
+test('shadow uses read-only transport even with cloudflare flag',async()=>{
+  const store=new Store(),api=new API(store);let actual;
+  const result=await tick(store,api,{env:{...env,P0_MODE:'shadow'},apiFactory:(token,authority)=>{actual=authority;return api;}});
+  assert.equal(actual,'none');assert.equal(result.status,'SHADOW_WOULD_DISPATCH');assert.equal(api.sent.length,0);
+});
+test('transport refuses direct writes, unapproved dispatcher and non-pinned workflow',async()=>{
+  let calls=0;const fetcher=async()=>{calls++;return response({workflow_run_id:101});};
+  const readonly=new GitHub('fake',fetcher),active=new GitHub('fake',fetcher,{dispatchAuthority:'cloudflare'});
+  await assert.rejects(readonly.dispatch(DIGEST,s,ID),/GITHUB_WRITE_AUTHORITY_REQUIRED/);
+  await assert.rejects(active.request('/actions/workflows/437800152/dispatches',{method:'POST'}),/GITHUB_WRITE_AUTHORITY_REQUIRED/);
+  await assert.rejects(active.request('/contents/other',{method:'PUT'}),/GITHUB_WRITE_AUTHORITY_REQUIRED/);
+  await assert.rejects(active.dispatch({...DIGEST,id:123},s,ID),/DISPATCH_SCOPE_UNVERIFIED/);
+  await assert.rejects(active.dispatch({...CANARY,id:123},s,ID),/DISPATCH_SCOPE_UNVERIFIED/);
+  assert.equal(calls,0);
+});
+test('deployment default explicitly denies write authority',async()=>{
+ const w=await readFile(new URL('../ops/p0-cloud-recovery/wrangler.toml',import.meta.url),'utf8');
+ assert.match(w,/P0_DISPATCH_AUTHORITY = "none"/);
+});
+
+test('run slot uses actual start across midnight, not creation or start calendar date',()=>{
+ assert.equal(runSlot(run({created_at:day+'T23:55:00Z',run_started_at:'2026-12-08T00:05:00Z'})).key,s.key);
+ assert.equal(runSlot(run({created_at:day+'T23:55:00Z',run_started_at:'2026-12-08T08:12:00Z'})).key,slot('2026-12-08').key);
+});
+test('mismatched canonical reservation key fails closed',()=>{
+ assert.throws(()=>choice({intents:[{id:ID,state:'reserved',at:now-1000,slotKey:slot('2026-12-06').key}]}),/BAD_RESERVATION/);
+});
+
+const v2LateMetadata={slotKey:s.key,trigger:'primary',eventName:'schedule',schedule:'12 8 * * *',requestId:null,executionStartedAt:'2026-12-08T01:29:58Z',githubRunId:100,runAttempt:1};
+const lateFixture=(change=()=>{})=>digestFixture((o,r,l)=>{
+ const observedAt='2026-12-08T01:30:10.000Z';
+ o.capturedAt=observedAt;
+ Object.assign(r,v2LateMetadata,{schema:2,kind:'P0_LICENSED_SCHEDULE_DIGEST_V2',observedAt,observationUtcDay:'2026-12-08'});
+ Object.assign(l,v2LateMetadata,{sourceObservedAt:observedAt,observationUtcDay:'2026-12-08'});change(o,r,l);
+});
+test('V2 verifier accepts exact next-day bytes for genuine late primary, never on-time',async()=>{
+ const {bytes,r,a}=lateFixture(),gh=new GitHub('fake');
+ gh.get=async()=>run({conclusion:'success',created_at:v2LateMetadata.executionStartedAt,run_started_at:v2LateMetadata.executionStartedAt,updated_at:'2026-12-08T01:30:25Z'});
+ gh.jobs=async()=>[{name:'snapshot',conclusion:'success',started_at:'2026-12-08T01:30:00Z',completed_at:'2026-12-08T01:30:14Z'},{name:'publish',conclusion:'success',started_at:'2026-12-08T01:30:15Z',completed_at:'2026-12-08T01:30:25Z'}];
+ gh.artifact=async()=>[a,bytes];
+ const proof=await gh.verifyReceipt(r,s,DIGEST);
+ assert.equal(proof.status,'VERIFIED_LATE_PRIMARY_AFTER_CUTOFF');assert.equal(proof.observedAt,r.observedAt);assert.equal(proof.slotKey,s.key);
+});
+test('V2 verifier rejects altered observation day or run metadata even with recomputed hashes',async()=>{
+ for(const change of [(o,r,l)=>{l.observationUtcDay=day;},(o,r,l)=>{l.runAttempt=2;}]){
+  const {bytes,r,a}=lateFixture(change);await assert.rejects(verifyDigestArchive(bytes,a,r,s),/(?:OBSERVATION_IDENTITY_MISMATCH|SLOT_METADATA_MISMATCH)/);
+ }
 });

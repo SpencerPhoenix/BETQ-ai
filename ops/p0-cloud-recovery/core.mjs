@@ -1,8 +1,9 @@
 // Portable decision rule for a single independent recovery authority.
+import {slotForDay,latestSlotAt,assertSlotObservation,assertSameSlotMetadata} from './slot-key.mjs';
 export const REPO='SpencerPhoenix/BETQ-ai';
 export const EVIDENCE='evidence/p0-schedule-digests';
 export const SOURCE='https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv';
-export const DIGEST={id:437800152,path:'p0-licensed-schedule-digest.yml',blob:'e93dabad223fa58dfe547a7970cfbe740a4c593f',prefix:'P0 recovery'};
+export const DIGEST={id:437800152,path:'p0-licensed-schedule-digest.yml',blob:'cbf4cdb2a827dbb192b29a87e78a57e18f1b2ab7',prefix:'P0 recovery'};
 export const CANARY={path:'p0-recovery-canary.yml',blob:'b48826e3bfa57ae44475218c6393c9ad053235f5',prefix:'P0 canary'};
 export const COOLDOWN=45*60*1000, CAP=2, STUCK=2*60*60*1000;
 export class Unsafe extends Error { constructor(code){super(code);this.code=code;} }
@@ -14,15 +15,14 @@ export function utc(s){
   return n;
 }
 export function dayOf(n){return new Date(n).toISOString().slice(0,10);}
-export function slot(day){
-  const start=utc(day+'T08:12:00Z');
-  return {day,start,grace:start+7200000,cutoff:utc(day+'T23:00:00Z')};
-}
+export function slot(day){return slotForDay(day);}
+export function runSlot(run){return latestSlotAt(utc(run.run_started_at));}
 export function expectedSeason(day){return Number(day.slice(0,4))-(Number(day.slice(5,7))<3?1:0);}
 export function requestKey(run,day,prefix){
   if(run.event!=='workflow_dispatch')return null;
   const title=run.display_title;
-  const lead=prefix+' '+day+' #';
+  const canonical=prefix+' '+slotForDay(day).key+' #';
+  const lead=typeof title==='string'&&title.startsWith(canonical)?canonical:prefix+' '+day+' #';
   return typeof title==='string'&&title.startsWith(lead)&&/^[a-f0-9]{32}$/.test(title.slice(lead.length))?title.slice(lead.length):null;
 }
 const terminal=new Set(['failure','cancelled','timed_out','startup_failure','stale']);
@@ -36,7 +36,10 @@ export function decide({slot:s,now,runs,intents,receiptStatus=null,retryable=new
     const oldest=Math.min(...active.map(r=>utc(r.created_at)));
     return {action:now-oldest>STUCK?'ALERT':'WAIT',reason:now-oldest>STUCK?'RUN_STUCK':'RUN_IN_FLIGHT'};
   }
-  const today=runs.filter(r=>dayOf(utc(r.created_at))===s.day);
+  // Do not substitute creation date for missing run start. An unassignable
+  // completed execution is a visibility problem, not a reason to dispatch.
+  if(runs.some(r=>!r.run_started_at))return {action:'ALERT',reason:'RUN_SLOT_UNVERIFIED'};
+  const today=runs.filter(r=>runSlot(r).key===s.key);
   if(today.some(r=>r.conclusion==='success'))return {action:'ALERT',reason:'SUCCESS_WITHOUT_VALID_EVIDENCE'};
   // Push/PR failures are not schedule executions, but unclassified failures are not ignored.
   if(today.some(r=>!['schedule','workflow_dispatch'].includes(r.event)||!terminal.has(r.conclusion)))
@@ -50,7 +53,7 @@ export function decide({slot:s,now,runs,intents,receiptStatus=null,retryable=new
   }
   const all=new Map(history);
   for(const i of intents){
-    requireSafe(/^[a-f0-9]{32}$/.test(i.id)&&Number.isFinite(i.at)&&i.at<=now&&dayOf(i.at)===s.day,'BAD_RESERVATION');
+    requireSafe(/^[a-f0-9]{32}$/.test(i.id)&&Number.isFinite(i.at)&&i.at<=now&&latestSlotAt(i.at).key===s.key&&(!i.slotKey||i.slotKey===s.key),'BAD_RESERVATION');
     if(!history.has(i.id)&&i.state!=='rejected'){
       // A crash or ambiguous POST may have created a run not yet visible.
       return {action:now-i.at>=COOLDOWN?'ALERT':'WAIT',reason:'UNRECONCILED_DISPATCH_INTENT'};
@@ -125,7 +128,10 @@ export async function verifyDigestArchive(bytes,artifact,receipt,s){
   const snapshot=z.get('schedule.json'),digest=await sha256(snapshot);
   const obj=JSON.parse(decode(snapshot)),local=JSON.parse(decode(z.get('receipt.json')));
   requireSafe(decode(z.get('SHA256SUMS.txt'))===digest+'  schedule.json\n'&&receipt.snapshotSha256===digest&&local.snapshotSha256===digest,'SNAPSHOT_HASH_MISMATCH');
-  requireSafe(obj.kind==='BETQ_NFLVERSE_SCHEDULE_VINTAGE_V1'&&obj.schema===1&&obj.capturedAt===receipt.observedAt&&local.sourceObservedAt===obj.capturedAt&&dayOf(utc(obj.capturedAt))===s.day&&local.utcDay===s.day&&obj.season===receipt.season&&obj.season===expectedSeason(s.day)&&obj.source?.url===SOURCE&&local.source==='nflverse'&&obj.source.bodySha256===receipt.upstreamBodySha256&&local.upstreamBodySha256===receipt.upstreamBodySha256&&isHash(receipt.upstreamBodySha256)&&local.fixtureCount===receipt.fixtureCount&&obj.games?.length===receipt.fixtureCount,'OBSERVATION_IDENTITY_MISMATCH');
+  const v2=receipt.schema===2;
+  if(v2){assertSameSlotMetadata(receipt,local);requireSafe(assertSlotObservation(receipt,obj.capturedAt).key===s.key&&receipt.observationUtcDay===dayOf(utc(obj.capturedAt))&&local.observationUtcDay===receipt.observationUtcDay,'OBSERVATION_IDENTITY_MISMATCH');}
+  else requireSafe(receipt.schema===1&&receipt.kind==='P0_LICENSED_SCHEDULE_DIGEST_V1','BAD_PUBLISHED_RECEIPT');
+  requireSafe(obj.kind==='BETQ_NFLVERSE_SCHEDULE_VINTAGE_V1'&&obj.schema===1&&obj.capturedAt===receipt.observedAt&&local.sourceObservedAt===obj.capturedAt&&(v2||dayOf(utc(obj.capturedAt))===s.day)&&local.utcDay===s.day&&obj.season===receipt.season&&obj.season===expectedSeason(s.day)&&obj.source?.url===SOURCE&&local.source==='nflverse'&&obj.source.bodySha256===receipt.upstreamBodySha256&&local.upstreamBodySha256===receipt.upstreamBodySha256&&isHash(receipt.upstreamBodySha256)&&local.fixtureCount===receipt.fixtureCount&&obj.games?.length===receipt.fixtureCount,'OBSERVATION_IDENTITY_MISMATCH');
   requireSafe(local.qualifiedAsOfficial===false&&obj.completeLeagueCoverageVerified===false&&obj.forecastReconstruction===false&&obj.paidRequests===0&&local.paidRequests===0&&obj.source.rightsBeyondUpstreamGrantVerified===false&&obj.source.sourcePublishedAt===null&&obj.source.licenseUrl==='https://creativecommons.org/licenses/by/4.0/'&&receipt.licenseUrl===obj.source.licenseUrl&&typeof receipt.attribution==='string'&&receipt.attribution.length>0&&receipt.attribution===obj.source.attribution,'SOURCE_OR_PAID_SCOPE_VIOLATION');
   validateInventory(obj.games,obj.season);
   return digest;
