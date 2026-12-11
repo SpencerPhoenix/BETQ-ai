@@ -1,0 +1,20 @@
+# Tier A forecast-window dispatcher (offline prototype; not deployable)
+ 
+The official fixture, bound release and exact ledger head are mandatory inputs, not supplied by nflverse. This module never fetches a source or dispatches a workflow. The existing production collector and its cron are unchanged. No deployment, provider request or credentials are used in its tests.
+
+## Policy
+
+* O = kickoff - 90 min; C = kickoff - 45 min; custody deadline = kickoff - 10 min. All instants are UTC. Readiness O-60, warmup O-45, final revalidation O-15, one first dispatch O-L; backup after O+5 only when a previous request is proved not sent/rejected or a visible terminal transient run is reconciled. Ambiguous accepted/lost-response requests remain quarantined; a clock expiry does not prove absence.
+* L=10 min and runway=10 min are **unmeasured placeholders for shadow only**. No live admission without measured values. A five-minute tick may add up to five minutes of delay even when healthy; measure actual cadence as well.
+* Fixture key is official game ID + provider ID + kickoff instant. Revised kickoff voids the old window for future dispatch; it does not erase archived MISSED or other evidence. Groups use a shared intersection with sufficient runway; the global ledger writer reservation is shared across all groups, including regrouping. Individual outcomes must remain visible.
+* The prototype enforces one atomic reservation but does not yet release the global writer lock. Implement release/reconcile only from verified run and publication outcomes. Do not deploy this as a controller.
+
+## Integration blockers
+
+1. The current bound release's scheduled-model-ledger.mjs enforces first reservation by game ID and custody before kickoff; it does not support window-versioned replacement or the stricter K-10 deadline. Extend as a reviewed new release and compatible append-only schema migration; do not reset historical misses or rewrite old records. Separate flex/schedule status from capture status. Do not route around immutable release binding.
+2. The current collector loads the pinned release, uses a read-only readiness job and passes verified bytes, then reserves, captures and publishes in one writer job. Add explicit scope inputs, a wait/start guard on the bound release, per-fixture result, exact run/request identity, fixture-scoped capture (not an unrestricted slate scan), verified artifact handoff, and isolate the publication credential from capture. Preserve the existing fast-forward CAS/readback checks, and bind both capture and custody times.
+3. No automatic official-source collection without permission. Consume an authorized, authenticated inventory with exact provider identities, source digest, coverage and updated kickoff versions. The licensed digest is supporting information only. A fresh inventory/ledger/release check must precede actual dispatch.
+4. Add typed GitHub transport to the single Cloudflare coordinator only after PR #81, old-controller shutdown and token revocation, scoped approvals, verified official-source access, measured L/runway, and alert drill. Apply no changes to writer schedules here. Existing scheduled model-only runs and all external writers must be reconciled with the same global writer; do not allow unscoped production/manual dispatch to race the new path. Use a mock GitHub server, lost-response, platform outage, real Durable Object restart and release proof before live.
+5. Heartbeat via Healthchecks.io with Telegram and secondary email; aggregate deadline checks rather than assuming 2 permanent checks per group fit the free plan. Persist reason and exact UTC deadlines without secrets. Phone alarm as independent backstop. Measure alert delivery and CPU/subrequests on Workers Free; no purchases.
+
+Rollout: local policy tests, one entire slate in shadow (verified inventory and reasons), isolated single-game drill, explicit enable gate, three full prospective slates. Report exact denominator and confidence interval; never call a replay an archived forecast.
