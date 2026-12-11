@@ -74,47 +74,6 @@ jobs:
           path: browser-output/
           retention-days: 14
           if-no-files-found: warn
-  p0-full-duration-wait:
-    name: P0 synthetic 15-minute runner wait
-    if: github.event_name == 'pull_request' && github.head_ref == 'p0/collector-window-guard-v1'
-    runs-on: ubuntu-latest
-    timeout-minutes: 22
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '26'
-          check-latest: true
-      - name: Measure full-duration preflight without forecast capture
-        timeout-minutes: 18
-        shell: bash
-        run: |
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import {execFile} from 'node:child_process';
-          import {promisify} from 'node:util';
-          import {performance} from 'node:perf_hooks';
-          const exec=promisify(execFile);
-          const iso=t=>new Date(t).toISOString();
-          const mono=performance.now(),start=Date.now(),open=start+900000;
-          const sha='a'.repeat(40);
-          const fixture={gameId:'2026_14_PIT_JAX',providerGameId:'synthetic-offline-test-only',kickoff:iso(open+5400000)};
-          const env={PATH:process.env.PATH??'',P0_FIXTURE_WINDOWS:JSON.stringify([fixture]),P0_EXPECTED_RELEASE_SHA:sha,BETQ_MODEL_ONLY_RELEASE_SHA:sha};
-          console.log(JSON.stringify({kind:'P0_FULL_WAIT_STARTED',launchedAt:iso(start),syntheticWindowOpen:iso(open),requestedDelayMs:900000,syntheticOnly:true}));
-          const {stdout,stderr}=await exec(process.execPath,['scripts/model-collector-window-preflight.mjs'],{env,timeout:1020000,maxBuffer:16384});
-          const elapsedMs=Math.round(performance.now()-mono),finished=Date.now();
-          const result=JSON.parse(stdout.trim()),observed=Date.parse(result.observedAt);
-          assert.equal(stderr,'');
-          assert.equal(result.status,'SCOPED_WINDOW_OPEN');
-          assert.deepEqual(result.fixtureIds,[fixture.gameId]);
-          assert.ok(observed>=open&&observed<open+2700000);
-          assert.ok(elapsedMs>=899000&&finished>=observed&&finished-start>=900000);
-          console.log(JSON.stringify({kind:'P0_FULL_WAIT_V1',launchedAt:iso(start),syntheticWindowOpen:iso(open),preflightReleasedAt:result.observedAt,processFinishedAt:iso(finished),elapsedMs,wallElapsedMs:finished-start,latenessMs:observed-open,syntheticOnly:true,forecastCapture:false,paidRequests:0}));
-          NODE
   p0-recovery-offline:
     name: P0 recovery offline fault injection
     runs-on: ubuntu-latest
