@@ -51,13 +51,45 @@ export async function publishDigest(prepared,{fetchImpl=fetch,token}={}){
  const after=await check();if(after!==content)throw Error('P0_DIGEST_REMOTE_READBACK_MISMATCH');
  return {alreadySealed:false,path,confirmed:true};
 }
+// V2 publisher: compare-and-swap the exact branch head, never a force push.
+// Legacy publishDigest is retained for historical offline contract tests.
+export async function publishSlotDigest(prepared,{fetchImpl=fetch,token}={}){
+ if(!token)throw Error('P0_DIGEST_TOKEN_MISSING');
+ const r=prepared.receipt,slot=assertSlotObservation(r,r.observedAt);
+ if(r.schema!==2||r.kind!=='P0_LICENSED_SCHEDULE_DIGEST_V2'||prepared.path!==slot.day.replaceAll('-','/')+'-nflverse.json')throw Error('P0_DIGEST_SLOT_IDENTITY_INVALID');
+ const path=prepared.path,body=JSON.stringify(r,null,2)+'\n',root='https://api.github.com/repos/'+REPO;
+ const headers={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+token,'User-Agent':'BETQ-p0-digest-anchor','Content-Type':'application/json'};
+ const sha=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
+ const api=async(p,{method='GET',data,allowMissing=false}={})=>{
+  const response=await fetchImpl(root+p,{method,headers,body:data===undefined?undefined:JSON.stringify(data),redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(allowMissing&&response.status===404)return null;
+  if(!response.ok)throw Error('P0_DIGEST_GITHUB_'+(method==='GET'?'READ_':'WRITE_')+response.status);
+  return response.json();
+ };
+ const readHead=async()=>{const head=await api('/git/ref/heads/'+BRANCH);if(head.ref!=='refs/heads/'+BRANCH||head.object?.type!=='commit'||!sha(head.object.sha))throw Error('P0_DIGEST_BRANCH_UNVERIFIED');return head.object.sha;};
+ const check=async(ref)=>{const item=await api('/contents/'+path+'?ref='+encodeURIComponent(ref),{allowMissing:true});if(item===null)return null;if(item.encoding!=='base64'||typeof item.content!=='string')throw Error('P0_DIGEST_UNEXPECTED_RESPONSE');return Buffer.from(item.content.replace(/\s/g,''),'base64').toString('utf8');};
+ const base=await readHead(),before=await check(base);
+ if(before!==null){if(before!==body)throw Error('P0_DIGEST_DATE_ALREADY_SEALED');if(await readHead()!==base||await check(BRANCH)!==body)throw Error('P0_DIGEST_REMOTE_READBACK_MISMATCH');return {alreadySealed:true,path,confirmed:true};}
+ const parent=await api('/git/commits/'+base);
+ if(!sha(parent.tree?.sha))throw Error('P0_DIGEST_BRANCH_UNVERIFIED');
+ const tree=await api('/git/trees',{method:'POST',data:{base_tree:parent.tree.sha,tree:[{path,mode:'100644',type:'blob',content:body}]}});
+ if(!sha(tree.sha))throw Error('P0_DIGEST_TREE_INVALID');
+ const commit=await api('/git/commits',{method:'POST',data:{message:'Anchor nflverse schedule slot '+r.slotKey,tree:tree.sha,parents:[base]}});
+ if(!sha(commit.sha))throw Error('P0_DIGEST_COMMIT_INVALID');
+ if(await check(commit.sha)!==body)throw Error('P0_DIGEST_CANDIDATE_MISMATCH');
+ if(await readHead()!==base)throw Error('P0_DIGEST_BRANCH_MOVED');
+ // GitHub rejects non-fast-forward updates; force=false closes the read/update race.
+ const updated=await api('/git/refs/heads/'+BRANCH,{method:'PATCH',data:{sha:commit.sha,force:false}});
+ if(updated.object?.sha!==commit.sha||await readHead()!==commit.sha||await check(BRANCH)!==body)throw Error('P0_DIGEST_REMOTE_READBACK_MISMATCH');
+ return {alreadySealed:false,path,confirmed:true,commit:commit.sha};
+}
 async function main(){
  if(process.env.GITHUB_REPOSITORY!==REPO||process.env.GITHUB_REF!=='refs/heads/main'||
   !['schedule','workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME))throw Error('P0_DIGEST_SCOPE_INVALID');
  const metadata=JSON.parse(process.env.P0_SLOT_METADATA||'null');
  if(!metadata)throw Error('P0_DIGEST_SLOT_METADATA_REQUIRED');
  const prepared=await prepareDigest(process.env.P0_SNAPSHOT_DIR,{runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT,metadata});
- const result=await publishDigest(prepared,{token:process.env.GITHUB_TOKEN});
+ const result=await publishSlotDigest(prepared,{token:process.env.GITHUB_TOKEN});
  console.log(JSON.stringify({...result,sha256:prepared.receipt.snapshotSha256,paidOddsRequests:0}));
 }
 if(process.argv[1]?.endsWith('/publish-p0-schedule-digest.mjs'))main().catch(e=>{console.error(e.message?.startsWith('P0_DIGEST_')?e.message:'P0_DIGEST_FAILURE');process.exitCode=1});
