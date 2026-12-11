@@ -91,6 +91,7 @@ function projectVersion(l,old,w,records){
 }
 export function validateVersionedLedger(l,pin){
  const old=getLegacy(l,pin);
+ require(Buffer.byteLength(JSON.stringify(l))<=LIMIT,'V2_LEDGER_SIZE_INVALID');
  require(Array.isArray(l.bindings)&&Array.isArray(l.windows)&&Array.isArray(l.records)&&l.artifacts&&l.records.length+old.events.length<=20000,'V2_LEDGER_INVALID');
  require(Object.keys(l.artifacts).length+Object.keys(old.artifacts).length<=1000,'V2_ARTIFACT_LIMIT');
  for(const [k,v] of Object.entries(l.artifacts))require(receiptDigest(v)===k&&!Object.hasOwn(old.artifacts,k),'V2_ARTIFACT_CHANGED');
@@ -147,3 +148,58 @@ export function appendWindowRecord(l,{windowKey,windowVersion,slateKey,releaseSh
 }
 export function historicalLedgerBytes(l,pin){getLegacy(l,pin);return Buffer.from(l.legacy.bytesBase64,'base64');}
 export function historicalEventIndex(l,pin){getLegacy(l,pin);return clone(l.legacy.index);}
+
+// Source spans (JSON has already been validated). Compare the actual historical
+// record/artefact value bytes, not just reserialized or canonical object hashes.
+const ws=(t,i)=>{while(i<t.length&&/[\t\n\r ]/.test(t[i]))i++;return i;};
+function stringEnd(t,i){require(t[i]==='"','V2_JSON_SPAN_INVALID');for(let j=i+1;j<t.length;j++){if(t[j]==='\\'){j++;continue;}if(t[j]==='"')return j+1;}fail('V2_JSON_SPAN_INVALID');}
+function endValue(t,i){
+ const start=ws(t,i),first=t[start];
+ if(first==='"')return stringEnd(t,start);
+ if(first==='{'||first==='['){
+  const stack=[first==='{'?'}':']'];
+  for(let j=start+1;j<t.length;j++){
+   if(t[j]==='"'){j=stringEnd(t,j)-1;continue;}
+   if(t[j]==='{'||t[j]==='[')stack.push(t[j]==='{'?'}':']');
+   else if(t[j]==='}'||t[j]===']'){require(stack.pop()===t[j],'V2_JSON_SPAN_INVALID');if(!stack.length)return j+1;}
+  }fail('V2_JSON_SPAN_INVALID');
+ }
+ let j=start;while(j<t.length&&!/[\t\n\r ,}\]]/.test(t[j]))j++;
+ require(j>start,'V2_JSON_SPAN_INVALID');return j;
+}
+function spans(t,i,object){
+ i=ws(t,i);require(t[i]===(object?'{':'['),'V2_JSON_SPAN_INVALID');i=ws(t,i+1);
+ const out=object?new Map():[],close=object?'}':']';
+ while(t[i]!==close){
+  let key=null;
+  if(object){const end=stringEnd(t,i);key=JSON.parse(t.slice(i,end));require(!out.has(key),'V2_JSON_DUPLICATE_KEY');i=ws(t,end);require(t[i]===':','V2_JSON_SPAN_INVALID');i=ws(t,i+1);}
+  const end=endValue(t,i),range=[i,end];
+  if(object)out.set(key,range);else out.push(range);
+  i=ws(t,end);if(t[i]===close)break;require(t[i]===',','V2_JSON_SPAN_INVALID');i=ws(t,i+1);
+ }
+ return out;
+}
+function rawRecordSpans(bytes){
+ const text=bytes.toString('utf8'),root=spans(text,0,true);
+ require(root.has('events')&&root.has('artifacts'),'V2_JSON_SPAN_INVALID');
+ const events=spans(text,root.get('events')[0],false).map(([a,b])=>Buffer.from(text.slice(a,b),'utf8'));
+ const artifacts=new Map([...spans(text,root.get('artifacts')[0],true)].map(([k,[a,b]])=>[k,Buffer.from(text.slice(a,b),'utf8')]));
+ return {events,artifacts};
+}
+// At cutover, a newer authenticated V1 head may have been appended over the
+// weekend. Re-pin it only if every prior event and artifact is byte-identical.
+export function verifyLegacyExtension(previousBytes,latestBytes){
+ const previous=rawLedger(previousBytes),latest=rawLedger(latestBytes);
+ assertLedgerAppend(previous,latest);
+ const p=rawRecordSpans(previousBytes),n=rawRecordSpans(latestBytes);
+ require(p.events.length===previous.events.length&&n.events.length===latest.events.length&&p.events.every((v,i)=>n.events[i]?.equals(v)),'V2_LEGACY_EVENT_BYTES_CHANGED');
+ require(p.artifacts.size===Object.keys(previous.artifacts).length&&n.artifacts.size===Object.keys(latest.artifacts).length&&[...p.artifacts].every(([k,v])=>n.artifacts.get(k)?.equals(v)),'V2_LEGACY_ARTIFACT_BYTES_CHANGED');
+ return {historicalEventsVerified:p.events.length,historicalArtifactsVerified:p.artifacts.size,newEvents:n.events.length-p.events.length};
+}
+// A new reader can consume V1 or V2. V1 is not auto-migrated or rewritten.
+export function readLedgerVersion(bytes,pin){
+ require(Buffer.isBuffer(bytes)&&bytes.length<=LIMIT,'V2_LEDGER_SIZE_INVALID');
+ const parsed=JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes));
+ if(parsed.schema===1)return {schema:1,legacy:rawLedger(bytes),records:[]};
+ validateVersionedLedger(parsed,pin);return {schema:2,legacy:getLegacy(parsed,pin),records:parsed.records,windows:parsed.windows,bindings:parsed.bindings};
+}
