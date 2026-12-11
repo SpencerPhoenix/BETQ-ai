@@ -3,17 +3,17 @@
   "season": 2026,
   "source": "NFLVERSE_DEPTH_CHARTS",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv.gz",
-  "sourceLoadAt": "2026-12-09T07:01:05.000Z",
-  "collectedAt": "2026-12-09T23:30:53.018Z",
-  "sourceSha256": "a3a64d57b98b30b712a48312040abafcd4e3b39e36699886475eb537235f1f67",
+  "sourceLoadAt": "2026-12-10T07:01:10.000Z",
+  "collectedAt": "2026-12-11T01:40:19.388Z",
+  "sourceSha256": "4940cb6e236dbed90cd6a12c1055cf0bd1d8c637a1d451d39a3402dd9d554d72",
   "teams": {
     "ARI": {
       "player": "Carson Beck",
       "playerId": "4430841"
     },
     "ATL": {
-      "player": "Michael Penix Jr.",
-      "playerId": "4360423"
+      "player": "Andy Dalton",
+      "playerId": "14012"
     },
     "BAL": {
       "player": "Jacoby Brissett",
