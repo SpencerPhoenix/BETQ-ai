@@ -92,3 +92,60 @@ test('publisher never overwrites an existing different digest',async()=>{
  await assert.rejects(publishDigest({path:'2026/12/02-nflverse.json',receipt:{hello:'new'}},
  {token:'token',fetchImpl:async()=>Response.json({encoding:'base64',content:Buffer.from('other').toString('base64')})}),/P0_DIGEST_DATE_ALREADY_SEALED/);
 });
+
+import {publishSlotDigest} from '../scripts/publish-p0-schedule-digest.mjs';
+const lateMeta={slotKey:'2026-12-10T08:12:00Z',trigger:'primary',eventName:'schedule',schedule:'12 8 * * *',requestId:null,executionStartedAt:'2026-12-11T01:29:58Z',githubRunId:48690620608,runAttempt:1};
+test('new artifact and receipt preserve true next-day time under prior slot path',async()=>{
+ const v=await buildLicensedScheduleVintage({season:2026,clock:()=>Date.parse('2026-12-11T01:30:10.000Z'),fetchImpl:async()=>new Response(csv())});
+ const dir=await mkdtemp(join(tmpdir(),'betq-v2-'));
+ try{
+  await writeLicensedScheduleVintage(dir,v,lateMeta);
+  const prepared=await prepareDigest(dir,{runId:'48690620608',runAttempt:'1',metadata:lateMeta});
+  assert.equal(prepared.path,'2026/12/10-nflverse.json');
+  assert.equal(prepared.receipt.schema,2);
+  assert.equal(prepared.receipt.observedAt,'2026-12-11T01:30:10.000Z');
+  assert.equal(prepared.receipt.observationUtcDay,'2026-12-11');
+  assert.equal(prepared.receipt.slotKey,lateMeta.slotKey);
+  await assert.rejects(prepareDigest(dir,{runId:'48690620608',runAttempt:'2',metadata:lateMeta}),/P0_DIGEST_SLOT_IDENTITY_INVALID/);
+  await assert.rejects(prepareDigest(dir,{runId:'48690620608',runAttempt:'1'}),/P0_DIGEST_SLOT_METADATA_REQUIRED/);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+const base='a'.repeat(40),tree='b'.repeat(40),newTree='c'.repeat(40),commit='d'.repeat(40),other='e'.repeat(40);
+const preparedV2={path:'2026/12/10-nflverse.json',receipt:{...lateMeta,schema:2,kind:'P0_LICENSED_SCHEDULE_DIGEST_V2',utcDay:'2026-12-10',observedAt:'2026-12-11T01:30:10.000Z'}};
+function casMock({moved=false,conflict=false,wrongReadback=false,preexisting=false}={}){
+ let head=base,headReads=0,patches=0,posts=0;
+ const body=JSON.stringify(preparedV2.receipt,null,2)+'\n';
+ const item=content=>Response.json({encoding:'base64',content:Buffer.from(content).toString('base64')});
+ const fake=async(url,opts)=>{
+  const u=new URL(url),p=u.pathname.split('/repos/SpencerPhoenix/BETQ-ai')[1],method=opts.method;
+  if(p==='/git/ref/heads/evidence/p0-schedule-digests'){
+   headReads++;if(moved&&headReads===2)head=other;
+   return Response.json({ref:'refs/heads/evidence/p0-schedule-digests',object:{type:'commit',sha:head}});
+  }
+  if(p==='/contents/'+preparedV2.path){
+   const ref=u.searchParams.get('ref');if(ref===base)return preexisting?item('other bytes'):new Response('',{status:404});
+   if(ref===commit)return item(body);
+   if(ref==='evidence/p0-schedule-digests')return item(wrongReadback?'other bytes':body);
+  }
+  if(p==='/git/commits/'+base)return Response.json({tree:{sha:tree}});
+  if(p==='/git/trees'&&method==='POST'){posts++;assert.deepEqual(JSON.parse(opts.body),{base_tree:tree,tree:[{path:preparedV2.path,mode:'100644',type:'blob',content:body}]});return Response.json({sha:newTree});}
+  if(p==='/git/commits'&&method==='POST'){posts++;assert.deepEqual(JSON.parse(opts.body).parents,[base]);return Response.json({sha:commit});}
+  if(p==='/git/refs/heads/evidence/p0-schedule-digests'&&method==='PATCH'){
+   patches++;assert.deepEqual(JSON.parse(opts.body),{sha:commit,force:false});
+   if(conflict)return new Response('{}',{status:422});
+   head=commit;return Response.json({object:{sha:commit}});
+  }
+  throw Error('unexpected mock request '+p);
+ };
+ return {fake,counts:()=>({patches,posts})};
+}
+test('V2 CAS commits exact bytes and reads back the exact branch',async()=>{
+ const m=casMock();const r=await publishSlotDigest(preparedV2,{token:'mock',fetchImpl:m.fake});
+ assert.equal(r.confirmed,true);assert.equal(r.commit,commit);assert.deepEqual(m.counts(),{patches:1,posts:2});
+});
+test('V2 CAS branch move or prior evidence prevents overwrite',async()=>{
+ for(const opt of [{moved:true},{preexisting:true}]){const m=casMock(opt);await assert.rejects(publishSlotDigest(preparedV2,{token:'mock',fetchImpl:m.fake}),/P0_DIGEST_(BRANCH_MOVED|DATE_ALREADY_SEALED)/);assert.equal(m.counts().patches,0);}
+});
+test('V2 CAS conflict and remote readback mismatch never claim confirmed publication',async()=>{
+ for(const opt of [{conflict:true},{wrongReadback:true}]){const m=casMock(opt);await assert.rejects(publishSlotDigest(preparedV2,{token:'mock',fetchImpl:m.fake}),/P0_DIGEST_(GITHUB_WRITE_422|REMOTE_READBACK_MISMATCH)/);}
+});
