@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-12-08T22:22:11.763Z"
+    "extractedUTC": "2026-12-12T04:10:45.040Z"
   },
-  "generatedAt": "2026-12-08T22:22:11.763Z",
-  "completedGamesSha256": "e8bd58d8b2b49c3aea2ce6f7a53d4895de79e6ad656ba57573e86517dc651b75",
+  "generatedAt": "2026-12-12T04:10:45.040Z",
+  "completedGamesSha256": "4b83862aafd7f57bbd7661675f4dfa1f7b5830e725b3d72ec0955a591c310e8f",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-08T22:22:11.636Z",
+    "asOf": "2026-12-12T04:10:44.863Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7469,
+    "acceptedGames": 7470,
     "rejected": {
-      "recentOrFuture": 79,
+      "recentOrFuture": 78,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -32,8 +32,8 @@
         "lastGameDate": "2026-12-07"
       },
       "NE": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-10"
       },
       "LA": {
         "games": 12,
@@ -100,8 +100,8 @@
         "lastGameDate": "2026-12-07"
       },
       "MIN": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-10"
       },
       "GB": {
         "games": 12,
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-12-07",
+  "lastGameDate": "2026-12-10",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7469,
-  "completed2026": 193,
+  "completedGames": 7470,
+  "completed2026": 194,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -239,8 +239,8 @@
     "LAC": 1371.5830971518892,
     "LV": 1419.221512617014,
     "MIA": 1338.59833369051,
-    "MIN": 1610.6724158291074,
-    "NE": 1597.5784308554264,
+    "MIN": 1631.3575129949386,
+    "NE": 1576.8933336895952,
     "NO": 1380.393282410711,
     "NYG": 1482.9461357773844,
     "NYJ": 1382.1837477368958,
