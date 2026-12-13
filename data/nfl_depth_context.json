@@ -3,9 +3,9 @@
   "season": 2026,
   "source": "NFLVERSE_DEPTH_CHARTS",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv.gz",
-  "sourceLoadAt": "2026-12-12T17:01:02.000Z",
-  "collectedAt": "2026-12-13T00:15:10.230Z",
-  "sourceSha256": "e45b4f17cd849c3e998a1486e3198e7ede2304970ce2f52c00d57ec78bc222ae",
+  "sourceLoadAt": "2026-12-13T17:01:11.000Z",
+  "collectedAt": "2026-12-13T23:54:04.073Z",
+  "sourceSha256": "614a7dad1138a165a67483831249c8bac844a4c16578be3d11ad06b4ea30710e",
   "teams": {
     "ARI": {
       "player": "Carson Beck",
