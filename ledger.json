@@ -10064,6 +10064,108 @@
         }
       },
       "id": "53a050175ad08e4890c8294d42bd6f04fcc59112a023213cad9b664a0554a53b"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-13T23:50:49.264Z",
+      "payload": {
+        "runKey": "49181125591.1",
+        "failedWeeks": [],
+        "phase": "STARTED"
+      },
+      "id": "9761e1a12dc4ef4db379de72ca06a7d87ad9c8fb4fa600221372f2f97ed0810f"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-13T23:51:07.945Z",
+      "payload": {
+        "runKey": "49181125591.1",
+        "failedWeeks": []
+      },
+      "id": "35f0090722847eda112aa6384451ec9e8bc226580cecb0312b8da2bdf6ac0cae"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_14_LAC_LV",
+      "at": "2026-12-13T23:51:07.945Z",
+      "payload": {
+        "kickoff": "2026-12-13T21:05:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "d5df39722a3c5bfdaf883817fff4a2e3cf0b6e2fa5b9da18a212f9e2b48bdd32"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_14_NYG_SEA",
+      "at": "2026-12-13T23:51:07.945Z",
+      "payload": {
+        "kickoff": "2026-12-13T21:25:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "0c5b169e64a9f6c92350e7d21d03a4cb94916ae641dbdffef72c8fa38a0562ea"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_14_LA_SF",
+      "at": "2026-12-13T23:51:07.945Z",
+      "payload": {
+        "kickoff": "2026-12-13T21:25:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "d8717f4a052fc24a680038b16325d4bb3ada9d38d43973cb69a40c7ba46b7c2d"
+    },
+    {
+      "type": "RESERVED",
+      "gameId": "2026_14_BUF_GB",
+      "at": "2026-12-13T23:51:07.945Z",
+      "payload": {
+        "runKey": "49181125591.1",
+        "game": {
+          "gameId": "2026_14_BUF_GB",
+          "providerGameId": "ac41381d-4feb-11f1-abca-2c54536568a9",
+          "season": 2026,
+          "week": 14,
+          "home": "GB",
+          "away": "BUF",
+          "kickoff": "2026-12-14T01:20:00.000Z",
+          "gameDate": "2026-12-13",
+          "neutralSite": false,
+          "scheduleStatus": "SCHEDULED",
+          "summaryPhase": "PREGAME",
+          "summaryQuarter": "Q1",
+          "summaryState": "PRESENT",
+          "final": false,
+          "homeScore": null,
+          "awayScore": null
+        },
+        "source": {
+          "url": "https://www.nfl.com/scores/2026/week-14",
+          "observedAt": "2026-12-13T23:50:49.406Z",
+          "bodySha256": "dfa93c7da58e1e691f47a09a941cba496a8d248828a96e85c8f0d6701de41a93"
+        }
+      },
+      "id": "9bf23fb02fcd01bded9549d7f1743e1ddda502a52ae38ac3c38d14c7a04d1138"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-13T23:51:07.997Z",
+      "payload": {
+        "runKey": "49181125591.1",
+        "failedWeeks": [],
+        "productionCompatible": true,
+        "productionHealth": {
+          "compatible": true,
+          "reason": null,
+          "httpStatus": 200
+        },
+        "finalSourceAvailable": null,
+        "resultConflicts": [],
+        "scopeLimited": false
+      },
+      "id": "2402416d5c1e2c2b6f34feecf306a89cb55b602e75113bc14d5df71ac034250c"
     }
   ]
 }
