@@ -10535,6 +10535,19 @@
         "challengerKey": "3834a6cb85b5855b02e65a814c9f51b09def28f86b9139872a9240d1c82eb32c"
       },
       "id": "3a09dac9d998de298c4f375542e820ed00971cbdd7c335f203bc9ef5e7e13f95"
+    },
+    {
+      "type": "CUSTODY",
+      "gameId": "2026_14_BUF_GB",
+      "at": "2026-12-13T23:51:19.000Z",
+      "payload": {
+        "captureId": "3a09dac9d998de298c4f375542e820ed00971cbdd7c335f203bc9ef5e7e13f95",
+        "remoteCommit": "7c8a51ceb5a13eee536c2c8786acee2a11444758",
+        "remoteObservedAt": "2026-12-13T23:51:19.000Z",
+        "assurance": "OPERATOR_OBSERVED_AUTHENTICATED_GITHUB_READBACK",
+        "timestampBasis": "GITHUB_DATE_UPPER_BOUND_1S"
+      },
+      "id": "b89d0a4edb76868f0ab9b28f8e043e9040fd1ece68f9fa38f0e7aca8e31d6398"
     }
   ]
 }
