@@ -10616,6 +10616,76 @@
         "scopeLimited": false
       },
       "id": "023c8bd6f04293b3c06448245a94a37106498c964dfccf0d060acb4cd14a41ff"
+    },
+    {
+      "type": "FINAL",
+      "gameId": "2026_14_BUF_GB",
+      "at": "2026-12-14T07:42:26.714Z",
+      "payload": {
+        "officialGame": {
+          "gameId": "2026_14_BUF_GB",
+          "providerGameId": "ac41381d-4feb-11f1-abca-2c54536568a9",
+          "season": 2026,
+          "week": 14,
+          "home": "GB",
+          "away": "BUF",
+          "kickoff": "2026-12-14T01:20:00.000Z",
+          "gameDate": "2026-12-13",
+          "neutralSite": false,
+          "scheduleStatus": "SCHEDULED",
+          "summaryPhase": "FINAL",
+          "summaryQuarter": "END_OF_GAME",
+          "summaryState": "PRESENT",
+          "final": true,
+          "homeScore": 37,
+          "awayScore": 40
+        },
+        "officialSource": {
+          "url": "https://www.nfl.com/scores/2026/week-14",
+          "observedAt": "2026-12-14T07:42:26.526Z",
+          "bodySha256": "ca704a2f79fcf995ef549c0bc28e289bc71d88561c3450c613dbb554fc3c9f64"
+        },
+        "nflverse": {
+          "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
+          "bodySha256": "483ad99ff710fdff4793e2adc6bd3faead9debed7c50e9f244f57b82451fb6f5",
+          "receivedAt": "2026-12-14T07:42:26.629Z",
+          "gameId": "2026_14_BUF_GB",
+          "date": "2026-12-13",
+          "home": "GB",
+          "away": "BUF",
+          "homeScore": 37,
+          "awayScore": 40
+        }
+      },
+      "id": "815c3f78142e9bd9a47b918c6c81903fa49e647c6d04652c1b4676cfe2d2b899"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-14T07:42:26.745Z",
+      "payload": {
+        "runKey": "49237381725.1",
+        "failedWeeks": [],
+        "productionCompatible": true,
+        "productionHealth": {
+          "compatible": true,
+          "reason": null,
+          "httpStatus": 200
+        },
+        "finalSourceAvailable": true,
+        "resultConflicts": [],
+        "scopeLimited": false,
+        "phase": "SETTLEMENT",
+        "sourceRecovery": {
+          "retriedOfficialWeeks": [],
+          "recoveredOfficialWeeks": [],
+          "unavailableOfficialWeeks": [],
+          "secondSourceRequested": true,
+          "secondSourceOutcome": "AVAILABLE",
+          "secondSourceAttempts": 1
+        }
+      },
+      "id": "3434709bcc96bd695b240c4114bf035d00d002f80eadfd7251d97177a98c88bd"
     }
   ]
 }
