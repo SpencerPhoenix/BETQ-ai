@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-12-15T08:38:24.835Z"
+    "extractedUTC": "2026-12-16T05:01:34.699Z"
   },
-  "generatedAt": "2026-12-15T08:38:24.835Z",
-  "completedGamesSha256": "57a5c87bd28b650257a806af751c0b67f9b74d8488e6575a219d0d29d0bc7987",
+  "generatedAt": "2026-12-16T05:01:34.699Z",
+  "completedGamesSha256": "657cffc919812d93f8fe2fde38bbea72363e94dc7048660926b08ef4c751c900",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-15T08:38:24.628Z",
+    "asOf": "2026-12-16T05:01:34.532Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7483,
+    "acceptedGames": 7484,
     "rejected": {
-      "recentOrFuture": 65,
+      "recentOrFuture": 64,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -52,8 +52,8 @@
         "lastGameDate": "2026-12-06"
       },
       "PIT": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-14"
       },
       "ATL": {
         "games": 13,
@@ -84,8 +84,8 @@
         "lastGameDate": "2026-12-13"
       },
       "JAX": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-14"
       },
       "CLE": {
         "games": 13,
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-12-13",
+  "lastGameDate": "2026-12-14",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7483,
-  "completed2026": 207,
+  "completedGames": 7484,
+  "completed2026": 208,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -233,7 +233,7 @@
     "GB": 1526.1582329005607,
     "HOU": 1485.1785333833266,
     "IND": 1405.0518420479536,
-    "JAX": 1570.8231431599613,
+    "JAX": 1589.6027975226723,
     "KC": 1560.1252553992883,
     "LA": 1559.1617089234005,
     "LAC": 1395.704623632564,
@@ -245,7 +245,7 @@
     "NYG": 1471.2792838424527,
     "NYJ": 1374.0917281489506,
     "PHI": 1427.933562278906,
-    "PIT": 1574.597199739221,
+    "PIT": 1555.81754537651,
     "SEA": 1623.7494456939742,
     "SF": 1699.7493120375218,
     "TB": 1454.4622920570014,
