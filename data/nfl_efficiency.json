@@ -2,7 +2,7 @@
   "schema": 1,
   "version": "nfl-efficiency-1",
   "evaluationVersion": 2,
-  "generatedAt": "2026-12-08T22:03:49.306Z",
+  "generatedAt": "2026-12-16T04:51:30.715Z",
   "source": "NFLVERSE_PBP_CC_BY_4_0",
   "type": "INDEPENDENT_CHALLENGER_RESEARCH",
   "training": {
@@ -66,99 +66,99 @@
   "readyForResearch": true,
   "promotable": false,
   "coverage": {
-    "historicalGames": 2420,
-    "featureReadyGames": 2348
+    "historicalGames": 2435,
+    "featureReadyGames": 2363
   },
   "teamFeatures": {
     "PHI": {
       "n": 8,
-      "offEPA": -0.05171,
-      "defEPA": 0.04701,
-      "offSuccess": 0.38234,
-      "defSuccess": 0.43234,
-      "netEPA": -0.09872,
-      "netSuccess": -0.04999,
-      "latestGameDate": "2026-12-06"
+      "offEPA": -0.12659,
+      "defEPA": 0.06611,
+      "offSuccess": 0.37945,
+      "defSuccess": 0.4461,
+      "netEPA": -0.1927,
+      "netSuccess": -0.06666,
+      "latestGameDate": "2026-12-13"
     },
     "ATL": {
       "n": 8,
-      "offEPA": -0.14614,
-      "defEPA": 0.04192,
-      "offSuccess": 0.38711,
-      "defSuccess": 0.46387,
-      "netEPA": -0.18806,
-      "netSuccess": -0.07676,
-      "latestGameDate": "2026-12-06"
+      "offEPA": -0.10531,
+      "defEPA": 0.06707,
+      "offSuccess": 0.39054,
+      "defSuccess": 0.47746,
+      "netEPA": -0.17238,
+      "netSuccess": -0.08693,
+      "latestGameDate": "2026-12-13"
     },
     "BAL": {
       "n": 8,
-      "offEPA": -0.0735,
-      "defEPA": 0.03405,
-      "offSuccess": 0.40708,
-      "defSuccess": 0.45638,
-      "netEPA": -0.10755,
-      "netSuccess": -0.0493,
-      "latestGameDate": "2026-11-29"
+      "offEPA": -0.07006,
+      "defEPA": 0.05725,
+      "offSuccess": 0.39841,
+      "defSuccess": 0.47749,
+      "netEPA": -0.12731,
+      "netSuccess": -0.07908,
+      "latestGameDate": "2026-12-13"
     },
     "BUF": {
       "n": 8,
-      "offEPA": 0.05695,
-      "defEPA": -0.12256,
-      "offSuccess": 0.46705,
-      "defSuccess": 0.40316,
-      "netEPA": 0.1795,
-      "netSuccess": 0.06389,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.09057,
+      "defEPA": -0.04922,
+      "offSuccess": 0.48694,
+      "defSuccess": 0.45411,
+      "netEPA": 0.13979,
+      "netSuccess": 0.03283,
+      "latestGameDate": "2026-12-13"
     },
     "GB": {
       "n": 8,
-      "offEPA": -0.00122,
-      "defEPA": -0.04853,
-      "offSuccess": 0.41084,
-      "defSuccess": 0.44356,
-      "netEPA": 0.04731,
-      "netSuccess": -0.03272,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.05439,
+      "defEPA": 0.03073,
+      "offSuccess": 0.46347,
+      "defSuccess": 0.47594,
+      "netEPA": 0.02366,
+      "netSuccess": -0.01247,
+      "latestGameDate": "2026-12-13"
     },
     "CHI": {
       "n": 8,
-      "offEPA": -0.00063,
-      "defEPA": -0.07043,
-      "offSuccess": 0.42035,
-      "defSuccess": 0.398,
-      "netEPA": 0.0698,
-      "netSuccess": 0.02235,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.01365,
+      "defEPA": -0.07656,
+      "offSuccess": 0.42935,
+      "defSuccess": 0.38898,
+      "netEPA": 0.09021,
+      "netSuccess": 0.04037,
+      "latestGameDate": "2026-12-13"
     },
     "IND": {
       "n": 8,
-      "offEPA": -0.15414,
-      "defEPA": 0.01902,
-      "offSuccess": 0.37451,
-      "defSuccess": 0.42208,
-      "netEPA": -0.17316,
-      "netSuccess": -0.04757,
-      "latestGameDate": "2026-11-29"
+      "offEPA": -0.09622,
+      "defEPA": -0.08461,
+      "offSuccess": 0.39694,
+      "defSuccess": 0.40638,
+      "netEPA": -0.01161,
+      "netSuccess": -0.00944,
+      "latestGameDate": "2026-12-13"
     },
     "CIN": {
       "n": 8,
-      "offEPA": 0.0805,
-      "defEPA": 0.02313,
-      "offSuccess": 0.46877,
-      "defSuccess": 0.43817,
-      "netEPA": 0.05737,
-      "netSuccess": 0.0306,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.05527,
+      "defEPA": 0.01652,
+      "offSuccess": 0.45919,
+      "defSuccess": 0.44214,
+      "netEPA": 0.03875,
+      "netSuccess": 0.01705,
+      "latestGameDate": "2026-12-13"
     },
     "CAR": {
       "n": 8,
-      "offEPA": 0.05059,
-      "defEPA": 0.0392,
-      "offSuccess": 0.44131,
-      "defSuccess": 0.44581,
-      "netEPA": 0.0114,
-      "netSuccess": -0.00451,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.10778,
+      "defEPA": 0.06528,
+      "offSuccess": 0.4638,
+      "defSuccess": 0.45326,
+      "netEPA": 0.0425,
+      "netSuccess": 0.01054,
+      "latestGameDate": "2026-12-13"
     },
     "DAL": {
       "n": 8,
@@ -172,163 +172,163 @@
     },
     "NE": {
       "n": 8,
-      "offEPA": 0.03399,
-      "defEPA": 0.03756,
-      "offSuccess": 0.45573,
-      "defSuccess": 0.4467,
-      "netEPA": -0.00357,
-      "netSuccess": 0.00903,
-      "latestGameDate": "2026-12-06"
+      "offEPA": -0.04636,
+      "defEPA": -0.00482,
+      "offSuccess": 0.41677,
+      "defSuccess": 0.43347,
+      "netEPA": -0.04154,
+      "netSuccess": -0.01671,
+      "latestGameDate": "2026-12-10"
     },
     "HOU": {
       "n": 8,
-      "offEPA": 0.04719,
-      "defEPA": -0.02713,
-      "offSuccess": 0.43434,
-      "defSuccess": 0.3905,
-      "netEPA": 0.07432,
-      "netSuccess": 0.04384,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.02938,
+      "defEPA": 0.0156,
+      "offSuccess": 0.41353,
+      "defSuccess": 0.41201,
+      "netEPA": 0.01377,
+      "netSuccess": 0.00152,
+      "latestGameDate": "2026-12-13"
     },
     "NYG": {
       "n": 8,
-      "offEPA": 0.02843,
-      "defEPA": 0.02996,
-      "offSuccess": 0.41577,
-      "defSuccess": 0.42836,
-      "netEPA": -0.00153,
-      "netSuccess": -0.0126,
-      "latestGameDate": "2026-12-06"
+      "offEPA": -0.01234,
+      "defEPA": 0.07841,
+      "offSuccess": 0.40991,
+      "defSuccess": 0.44203,
+      "netEPA": -0.09075,
+      "netSuccess": -0.03213,
+      "latestGameDate": "2026-12-13"
     },
     "JAX": {
       "n": 8,
-      "offEPA": 0.022,
-      "defEPA": -0.088,
-      "offSuccess": 0.43546,
-      "defSuccess": 0.36935,
-      "netEPA": 0.11001,
-      "netSuccess": 0.06611,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.01445,
+      "defEPA": -0.13063,
+      "offSuccess": 0.43926,
+      "defSuccess": 0.36931,
+      "netEPA": 0.14508,
+      "netSuccess": 0.06996,
+      "latestGameDate": "2026-12-14"
     },
     "LAC": {
       "n": 8,
-      "offEPA": -0.11567,
-      "defEPA": 0.08139,
-      "offSuccess": 0.38184,
-      "defSuccess": 0.45555,
-      "netEPA": -0.19706,
-      "netSuccess": -0.07371,
-      "latestGameDate": "2026-12-06"
+      "offEPA": -0.02589,
+      "defEPA": 0.06096,
+      "offSuccess": 0.39894,
+      "defSuccess": 0.43932,
+      "netEPA": -0.08685,
+      "netSuccess": -0.04038,
+      "latestGameDate": "2026-12-13"
     },
     "KC": {
       "n": 8,
-      "offEPA": 0.09054,
-      "defEPA": -0.11849,
-      "offSuccess": 0.47663,
-      "defSuccess": 0.40483,
-      "netEPA": 0.20904,
-      "netSuccess": 0.07179,
-      "latestGameDate": "2026-12-03"
+      "offEPA": 0.06817,
+      "defEPA": -0.09217,
+      "offSuccess": 0.47112,
+      "defSuccess": 0.41867,
+      "netEPA": 0.16035,
+      "netSuccess": 0.05245,
+      "latestGameDate": "2026-12-13"
     },
     "CLE": {
       "n": 8,
-      "offEPA": -0.01763,
-      "defEPA": -0.06616,
-      "offSuccess": 0.42622,
-      "defSuccess": 0.39205,
-      "netEPA": 0.04854,
-      "netSuccess": 0.03417,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.03219,
+      "defEPA": -0.033,
+      "offSuccess": 0.45893,
+      "defSuccess": 0.3937,
+      "netEPA": 0.06519,
+      "netSuccess": 0.06523,
+      "latestGameDate": "2026-12-13"
     },
     "PIT": {
       "n": 8,
-      "offEPA": -0.00445,
-      "defEPA": -0.06715,
-      "offSuccess": 0.39072,
-      "defSuccess": 0.40069,
-      "netEPA": 0.0627,
-      "netSuccess": -0.00997,
-      "latestGameDate": "2026-12-06"
+      "offEPA": -0.07801,
+      "defEPA": -0.05493,
+      "offSuccess": 0.38099,
+      "defSuccess": 0.40923,
+      "netEPA": -0.02308,
+      "netSuccess": -0.02824,
+      "latestGameDate": "2026-12-14"
     },
     "DEN": {
       "n": 8,
-      "offEPA": 0.01298,
-      "defEPA": -0.05804,
-      "offSuccess": 0.41622,
-      "defSuccess": 0.36765,
-      "netEPA": 0.07102,
-      "netSuccess": 0.04856,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.01846,
+      "defEPA": -0.06047,
+      "offSuccess": 0.42367,
+      "defSuccess": 0.37189,
+      "netEPA": 0.07893,
+      "netSuccess": 0.05178,
+      "latestGameDate": "2026-12-13"
     },
     "SEA": {
       "n": 8,
-      "offEPA": 0.02756,
-      "defEPA": -0.0887,
-      "offSuccess": 0.44759,
-      "defSuccess": 0.4023,
-      "netEPA": 0.11626,
-      "netSuccess": 0.04528,
-      "latestGameDate": "2026-12-07"
+      "offEPA": 0.0978,
+      "defEPA": -0.10394,
+      "offSuccess": 0.46423,
+      "defSuccess": 0.4,
+      "netEPA": 0.20174,
+      "netSuccess": 0.06423,
+      "latestGameDate": "2026-12-13"
     },
     "MIN": {
       "n": 8,
-      "offEPA": -0.04086,
-      "defEPA": -0.00578,
-      "offSuccess": 0.42697,
-      "defSuccess": 0.45157,
-      "netEPA": -0.03508,
-      "netSuccess": -0.0246,
-      "latestGameDate": "2026-12-06"
+      "offEPA": -0.06643,
+      "defEPA": -0.05124,
+      "offSuccess": 0.41518,
+      "defSuccess": 0.42079,
+      "netEPA": -0.01519,
+      "netSuccess": -0.00561,
+      "latestGameDate": "2026-12-10"
     },
     "SF": {
       "n": 8,
-      "offEPA": 0.18067,
-      "defEPA": -0.03629,
-      "offSuccess": 0.49848,
-      "defSuccess": 0.42217,
-      "netEPA": 0.21696,
-      "netSuccess": 0.07631,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.18934,
+      "defEPA": -0.03289,
+      "offSuccess": 0.51077,
+      "defSuccess": 0.42569,
+      "netEPA": 0.22223,
+      "netSuccess": 0.08507,
+      "latestGameDate": "2026-12-13"
     },
     "NO": {
       "n": 8,
-      "offEPA": -0.0884,
-      "defEPA": -0.01771,
-      "offSuccess": 0.38985,
-      "defSuccess": 0.38325,
-      "netEPA": -0.07069,
-      "netSuccess": 0.0066,
-      "latestGameDate": "2026-12-06"
+      "offEPA": -0.03535,
+      "defEPA": 0.05721,
+      "offSuccess": 0.40821,
+      "defSuccess": 0.4131,
+      "netEPA": -0.09256,
+      "netSuccess": -0.00488,
+      "latestGameDate": "2026-12-13"
     },
     "TB": {
       "n": 8,
-      "offEPA": -0.00398,
-      "defEPA": -0.01605,
-      "offSuccess": 0.41758,
-      "defSuccess": 0.42079,
-      "netEPA": 0.01207,
-      "netSuccess": -0.00321,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.01747,
+      "defEPA": -0.01808,
+      "offSuccess": 0.44025,
+      "defSuccess": 0.41149,
+      "netEPA": 0.03555,
+      "netSuccess": 0.02876,
+      "latestGameDate": "2026-12-13"
     },
     "MIA": {
       "n": 8,
-      "offEPA": -0.13764,
-      "defEPA": 0.03202,
-      "offSuccess": 0.34445,
-      "defSuccess": 0.45526,
-      "netEPA": -0.16965,
-      "netSuccess": -0.11081,
-      "latestGameDate": "2026-12-06"
+      "offEPA": -0.124,
+      "defEPA": 0.0216,
+      "offSuccess": 0.34201,
+      "defSuccess": 0.45206,
+      "netEPA": -0.1456,
+      "netSuccess": -0.11005,
+      "latestGameDate": "2026-12-13"
     },
     "TEN": {
       "n": 8,
-      "offEPA": 0.00291,
-      "defEPA": 0.15476,
-      "offSuccess": 0.45076,
-      "defSuccess": 0.51614,
-      "netEPA": -0.15185,
-      "netSuccess": -0.06538,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.04561,
+      "defEPA": 0.15285,
+      "offSuccess": 0.47885,
+      "defSuccess": 0.52121,
+      "netEPA": -0.10725,
+      "netSuccess": -0.04235,
+      "latestGameDate": "2026-12-13"
     },
     "ARI": {
       "n": 8,
@@ -342,53 +342,53 @@
     },
     "WAS": {
       "n": 8,
-      "offEPA": -0.0044,
-      "defEPA": 0.00452,
-      "offSuccess": 0.43195,
-      "defSuccess": 0.4499,
-      "netEPA": -0.00892,
-      "netSuccess": -0.01796,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.01499,
+      "defEPA": -0.00547,
+      "offSuccess": 0.44324,
+      "defSuccess": 0.42547,
+      "netEPA": 0.02046,
+      "netSuccess": 0.01778,
+      "latestGameDate": "2026-12-13"
     },
     "LV": {
       "n": 8,
-      "offEPA": -0.06034,
-      "defEPA": 0.11898,
-      "offSuccess": 0.3827,
-      "defSuccess": 0.49912,
-      "netEPA": -0.17932,
-      "netSuccess": -0.11642,
-      "latestGameDate": "2026-11-29"
+      "offEPA": -0.06469,
+      "defEPA": 0.13844,
+      "offSuccess": 0.37453,
+      "defSuccess": 0.48752,
+      "netEPA": -0.20313,
+      "netSuccess": -0.11299,
+      "latestGameDate": "2026-12-13"
     },
     "LA": {
       "n": 8,
-      "offEPA": 0.02921,
-      "defEPA": -0.14261,
-      "offSuccess": 0.46163,
-      "defSuccess": 0.39987,
-      "netEPA": 0.17182,
-      "netSuccess": 0.06176,
-      "latestGameDate": "2026-12-03"
+      "offEPA": -0.00645,
+      "defEPA": -0.09575,
+      "offSuccess": 0.44887,
+      "defSuccess": 0.42248,
+      "netEPA": 0.0893,
+      "netSuccess": 0.02639,
+      "latestGameDate": "2026-12-13"
     },
     "DET": {
       "n": 8,
-      "offEPA": 0.08938,
-      "defEPA": -0.05648,
-      "offSuccess": 0.47919,
-      "defSuccess": 0.40984,
-      "netEPA": 0.14586,
-      "netSuccess": 0.06935,
-      "latestGameDate": "2026-12-06"
+      "offEPA": 0.08666,
+      "defEPA": -0.02075,
+      "offSuccess": 0.48893,
+      "defSuccess": 0.44019,
+      "netEPA": 0.10741,
+      "netSuccess": 0.04874,
+      "latestGameDate": "2026-12-13"
     },
     "NYJ": {
       "n": 8,
-      "offEPA": -0.00273,
-      "defEPA": 0.05925,
-      "offSuccess": 0.45865,
-      "defSuccess": 0.45049,
-      "netEPA": -0.06197,
-      "netSuccess": 0.00816,
-      "latestGameDate": "2026-11-29"
+      "offEPA": -0.02009,
+      "defEPA": 0.06012,
+      "offSuccess": 0.44389,
+      "defSuccess": 0.45577,
+      "netEPA": -0.08021,
+      "netSuccess": -0.01189,
+      "latestGameDate": "2026-12-13"
     }
   },
   "limitations": [
@@ -401,11 +401,11 @@
   ],
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-08T22:03:39.060Z",
+    "asOf": "2026-12-16T04:51:14.997Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7469,
+    "acceptedGames": 7484,
     "rejected": {
-      "recentOrFuture": 79,
+      "recentOrFuture": 64,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -416,132 +416,132 @@
     "latestSeason": 2026,
     "teams": {
       "SEA": {
-        "games": 12,
-        "lastGameDate": "2026-12-07"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "NE": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-10"
       },
       "LA": {
-        "games": 12,
-        "lastGameDate": "2026-12-03"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "SF": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "LAC": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "ARI": {
         "games": 13,
         "lastGameDate": "2026-12-06"
       },
       "PIT": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-14"
       },
       "ATL": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "IND": {
-        "games": 12,
-        "lastGameDate": "2026-11-29"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "BAL": {
-        "games": 12,
-        "lastGameDate": "2026-11-29"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "HOU": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "BUF": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "CAR": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "CHI": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "JAX": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-14"
       },
       "CLE": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "NYG": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "DAL": {
         "games": 13,
         "lastGameDate": "2026-12-07"
       },
       "MIN": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-10"
       },
       "GB": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "LV": {
-        "games": 12,
-        "lastGameDate": "2026-11-29"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "MIA": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "DET": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "NO": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "TEN": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "NYJ": {
-        "games": 12,
-        "lastGameDate": "2026-11-29"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "CIN": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "TB": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "PHI": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "WAS": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "KC": {
-        "games": 12,
-        "lastGameDate": "2026-12-03"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       },
       "DEN": {
-        "games": 12,
-        "lastGameDate": "2026-12-06"
+        "games": 13,
+        "lastGameDate": "2026-12-13"
       }
     },
     "limitations": [
@@ -608,14 +608,14 @@
       {
         "season": 2026,
         "source": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
-        "completeGames": 193,
-        "parsedBytes": 67664547
+        "completeGames": 208,
+        "parsedBytes": 72963833
       }
     ],
-    "sourceLastCompletedGame": "2026-12-07",
-    "playedGamesWithPbp": 2420,
-    "qualifyingPlays": 304965
+    "sourceLastCompletedGame": "2026-12-14",
+    "playedGamesWithPbp": 2435,
+    "qualifyingPlays": 306848
   },
   "eloBaselineVersion": "nfl-elo-1",
-  "dataFingerprint": "598d6712ba2840a462862b2deaa0a2850de4a51bd94627703576c22261fd581f"
+  "dataFingerprint": "ac2f3af02701147de952fe8c0e9b509acd291a10c22277373c16cf4c36ca1b8d"
 }
