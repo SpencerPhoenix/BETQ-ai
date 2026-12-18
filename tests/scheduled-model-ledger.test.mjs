@@ -76,3 +76,20 @@ test('incompatible release records known closed windows, not in-window misses or
  assert.equal(reserveModelGames(late,[{...source,observedAt:iso(close+1)}],{now:close+1,runKey:'2.1'}).events.filter(e=>e.gameId===id).length,1);
  assert.equal(reserveModelGames(first,[source],{now,runKey:'1.1'}).events.find(e=>e.gameId===id).type,'RESERVED');
 });
+
+test('new custody uses the authenticated upper-bound readback strictly before K-10; V1 history remains readable',()=>{
+ const l=captured(),K=Date.parse(game().kickoff),deadline=K-10*60000;
+ const opts={remoteCommit:'a'.repeat(40),runKey:'1.1'};
+ const valid=confirmModelPublication(l,{...opts,serverDate:iso(deadline-1001),now:deadline-1001});
+ assert.equal(valid.events.filter(e=>e.type==='CUSTODY').length,1);
+ for(const t of [deadline-1000,deadline,deadline+1]){
+  const blocked=confirmModelPublication(l,{...opts,serverDate:iso(t),now:t});
+  assert.equal(blocked.events.filter(e=>e.type==='CUSTODY').length,0);
+ }
+ assert.equal(confirmModelPublication(l,{...opts,runKey:'2.1',serverDate:iso(now+4000),now:now+4000}).events.filter(e=>e.type==='CUSTODY').length,0);
+ // Preserve preexisting V1 records admitted under the historical before-kickoff rule.
+ const old=structuredClone(l),capture=old.events.find(e=>e.type==='CAPTURED');
+ ledgerEvent(old,'CUSTODY',id,{captureId:capture.id,remoteCommit:'a'.repeat(40),remoteObservedAt:iso(K-5*60000),assurance:'OPERATOR_OBSERVED_AUTHENTICATED_GITHUB_READBACK',timestampBasis:'GITHUB_DATE_UPPER_BOUND_1S'},K-5*60000);
+ const oldBytes=JSON.stringify(old);validateModelLedger(old);assert.equal(JSON.stringify(old),oldBytes);
+ assertLedgerAppend(old,structuredClone(old));
+});
