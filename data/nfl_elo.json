@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-12-16T05:01:34.699Z"
+    "extractedUTC": "2026-12-18T16:45:48.419Z"
   },
-  "generatedAt": "2026-12-16T05:01:34.699Z",
-  "completedGamesSha256": "657cffc919812d93f8fe2fde38bbea72363e94dc7048660926b08ef4c751c900",
+  "generatedAt": "2026-12-18T16:45:48.419Z",
+  "completedGamesSha256": "770c23d758f7dd14bec003ec75de25c94d38cc44291355cdee58d03fde38decd",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-16T05:01:34.532Z",
+    "asOf": "2026-12-18T16:45:48.242Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7484,
+    "acceptedGames": 7485,
     "rejected": {
-      "recentOrFuture": 64,
+      "recentOrFuture": 63,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -40,12 +40,12 @@
         "lastGameDate": "2026-12-13"
       },
       "SF": {
-        "games": 13,
-        "lastGameDate": "2026-12-13"
+        "games": 14,
+        "lastGameDate": "2026-12-17"
       },
       "LAC": {
-        "games": 13,
-        "lastGameDate": "2026-12-13"
+        "games": 14,
+        "lastGameDate": "2026-12-17"
       },
       "ARI": {
         "games": 13,
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-12-14",
+  "lastGameDate": "2026-12-17",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7484,
-  "completed2026": 208,
+  "completedGames": 7485,
+  "completed2026": 209,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -236,7 +236,7 @@
     "JAX": 1589.6027975226723,
     "KC": 1560.1252553992883,
     "LA": 1559.1617089234005,
-    "LAC": 1395.704623632564,
+    "LAC": 1389.0205634973918,
     "LV": 1395.099986136339,
     "MIA": 1332.3723482148137,
     "MIN": 1631.3575129949386,
@@ -247,7 +247,7 @@
     "PHI": 1427.933562278906,
     "PIT": 1555.81754537651,
     "SEA": 1623.7494456939742,
-    "SF": 1699.7493120375218,
+    "SF": 1706.4333721726941,
     "TB": 1454.4622920570014,
     "TEN": 1316.8836160935673,
     "WAS": 1490.3803426495958
