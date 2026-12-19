@@ -3,9 +3,9 @@
   "season": 2026,
   "source": "NFLVERSE_DEPTH_CHARTS",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv.gz",
-  "sourceLoadAt": "2026-12-19T07:01:06.000Z",
-  "collectedAt": "2026-12-19T14:19:25.727Z",
-  "sourceSha256": "5533bf20d5abbe0ec0c4943890b5dec67ded7374c114e8bdaac4c38c53d25928",
+  "sourceLoadAt": "2026-12-19T17:01:18.000Z",
+  "collectedAt": "2026-12-19T21:29:05.196Z",
+  "sourceSha256": "08c61003791588ab107493b056fb3f337cf4a917fd377687d022994f359e7eed",
   "teams": {
     "ARI": {
       "player": "Kedon Slovis",
