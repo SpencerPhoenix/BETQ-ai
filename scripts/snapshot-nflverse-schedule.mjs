@@ -5,6 +5,7 @@ import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {NFL_TEAMS,parseCsv} from '../src/nfl-elo.mjs';
 import {validDay} from '../src/integrity.mjs';
+import {assertSlotObservation,validateSlotMetadata,SLOT_METADATA_FIELDS} from '../ops/p0-cloud-recovery/slot-key.mjs';
 export const SCHEDULE_URL='https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv';
 const h=s=>createHash('sha256').update(s).digest('hex');
 // This checks the current 32-team, 17-game regular-season format. It
@@ -65,19 +66,23 @@ export async function buildLicensedScheduleVintage({fetchImpl=fetch,clock=Date.n
    licenseUrl:'https://creativecommons.org/licenses/by/4.0/',rightsBeyondUpstreamGrantVerified:false},
   games,completeLeagueCoverageVerified:false,forecastReconstruction:false,paidRequests:0};
 }
-export async function writeLicensedScheduleVintage(dir,vintage){
+export async function writeLicensedScheduleVintage(dir,vintage,metadata=null){
+ const slot=metadata?assertSlotObservation(metadata,vintage.capturedAt):null;
+ if(slot&&vintage.season!==Number(slot.day.slice(0,4))-(Number(slot.day.slice(5,7))<3?1:0))throw Error('P0_VINTAGE_SEASON_INVALID');
  const path=resolve(dir);await mkdir(path,{recursive:true});
  const body=JSON.stringify(vintage,null,2)+'\n',digest=h(body);
  await writeFile(join(path,'schedule.json'),body,{flag:'wx'});
  await writeFile(join(path,'SHA256SUMS.txt'),digest+'  schedule.json\n',{flag:'wx'});
- const receipt={utcDay:vintage.capturedAt.slice(0,10),source:'nflverse',snapshotSha256:digest,upstreamBodySha256:vintage.source.bodySha256,
+ const receipt={utcDay:slot?slot.day:vintage.capturedAt.slice(0,10),...(slot?{observationUtcDay:vintage.capturedAt.slice(0,10),...Object.fromEntries(SLOT_METADATA_FIELDS.map(k=>[k,metadata[k]]))}:{}),source:'nflverse',snapshotSha256:digest,upstreamBodySha256:vintage.source.bodySha256,
   sourceObservedAt:vintage.capturedAt,fixtureCount:vintage.games.length,qualifiedAsOfficial:false,paidRequests:0};
  await writeFile(join(path,'receipt.json'),JSON.stringify(receipt,null,2)+'\n',{flag:'wx'});
  return receipt;
 }
 async function main(){
  if(process.env.GITHUB_REF!=='refs/heads/main'||process.env.GITHUB_REPOSITORY!=='SpencerPhoenix/BETQ-ai')throw Error('P0_VINTAGE_RUN_SCOPE');
- const vintage=await buildLicensedScheduleVintage(),receipt=await writeLicensedScheduleVintage(process.env.P0_SNAPSHOT_DIR||'',vintage);
+ const metadata=JSON.parse(process.env.P0_SLOT_METADATA||'null'),id=validateSlotMetadata(metadata),day=id.slot.day;
+ const season=Number(day.slice(0,4))-(Number(day.slice(5,7))<3?1:0);
+ const vintage=await buildLicensedScheduleVintage({season}),receipt=await writeLicensedScheduleVintage(process.env.P0_SNAPSHOT_DIR||'',vintage,metadata);
  console.log(JSON.stringify(receipt));
 }
 if(process.argv[1]?.endsWith('/snapshot-nflverse-schedule.mjs'))main().catch(e=>{console.error(/P0_VINTAGE_/.test(e.message)?e.message:'P0_VINTAGE_FAILED');process.exitCode=1});
