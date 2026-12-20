@@ -12076,6 +12076,56 @@
         }
       },
       "id": "4a9cc6d6a4640405eb01837bfd9371996bc8925662606264f269bbb36bb3d20b"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-20T05:17:36.714Z",
+      "payload": {
+        "runKey": "50585086420.1",
+        "failedWeeks": [],
+        "phase": "STARTED"
+      },
+      "id": "38027f8b288ae646cc80179def42a2d0fa625784ae1957d86ac670288247b11e"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-20T05:18:25.360Z",
+      "payload": {
+        "runKey": "50585086420.1",
+        "failedWeeks": []
+      },
+      "id": "93d76b9a72a2a2fc63471ec70f95f790cab58f1fea29992234c52fc604e77474"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_15_CHI_BUF",
+      "at": "2026-12-20T05:18:25.360Z",
+      "payload": {
+        "kickoff": "2026-12-20T01:20:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "ec28ed7e43be3a2f760fe4edae93d745a37b5bf8fe112a04000565008f75362c"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-20T05:18:25.416Z",
+      "payload": {
+        "runKey": "50585086420.1",
+        "failedWeeks": [],
+        "productionCompatible": false,
+        "productionHealth": {
+          "compatible": false,
+          "reason": "EXPECTED_MODEL_UNAVAILABLE",
+          "httpStatus": 200
+        },
+        "finalSourceAvailable": null,
+        "resultConflicts": [],
+        "scopeLimited": false
+      },
+      "id": "469fdbaba90044111da30eca59761bdd28403425cef41c0de685d600db5cb273"
     }
   ]
 }
