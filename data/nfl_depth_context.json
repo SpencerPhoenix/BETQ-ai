@@ -3,9 +3,9 @@
   "season": 2026,
   "source": "NFLVERSE_DEPTH_CHARTS",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv.gz",
-  "sourceLoadAt": "2026-12-19T17:01:18.000Z",
-  "collectedAt": "2026-12-19T21:29:05.196Z",
-  "sourceSha256": "08c61003791588ab107493b056fb3f337cf4a917fd377687d022994f359e7eed",
+  "sourceLoadAt": "2026-12-20T07:01:19.000Z",
+  "collectedAt": "2026-12-20T14:40:11.104Z",
+  "sourceSha256": "4ec4ed8821d140576dea75455f15068de95312ce2172f3c97864c911b6169460",
   "teams": {
     "ARI": {
       "player": "Kedon Slovis",
@@ -84,8 +84,8 @@
       "playerId": "4837248"
     },
     "MIA": {
-      "player": "Kyle McCord",
-      "playerId": "4433971"
+      "player": "Malik Willis",
+      "playerId": "4242512"
     },
     "MIN": {
       "player": "Kirk Cousins",
