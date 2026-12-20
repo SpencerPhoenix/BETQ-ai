@@ -12438,6 +12438,76 @@
         }
       },
       "id": "d953ea91a6f7ff5f749ac048ce6f5196345dc092e722996926580fd2037ab974"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-20T23:22:45.488Z",
+      "payload": {
+        "runKey": "50694146355.1",
+        "failedWeeks": [],
+        "phase": "STARTED"
+      },
+      "id": "a9b329b53bbf0977af02e86a673eda0208df6fc115ddee14e50845e37df4b536"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-20T23:23:04.338Z",
+      "payload": {
+        "runKey": "50694146355.1",
+        "failedWeeks": []
+      },
+      "id": "a429522b5031cd173cf4885a82a065acf5d070c219b99ab9a3031100d7f3b523"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_15_NYJ_ARI",
+      "at": "2026-12-20T23:23:04.338Z",
+      "payload": {
+        "kickoff": "2026-12-20T21:05:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "b248e212909baa7f4e193ea4a46bd24b5ff4b9b25d2b8d2bbbe376f9183f0f7c"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_15_DAL_LA",
+      "at": "2026-12-20T23:23:04.338Z",
+      "payload": {
+        "kickoff": "2026-12-20T21:25:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "24a9b8cf1e2ab93a53e4708d63241cf6fec99a8314f2125e2e8fc690a92f3fc3"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_15_DEN_LV",
+      "at": "2026-12-20T23:23:04.338Z",
+      "payload": {
+        "kickoff": "2026-12-20T21:25:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "21c30d6bd8aafb883bb65644da7821f8a92be2dcb16d202887ec6be92a9e9b0f"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-20T23:23:04.393Z",
+      "payload": {
+        "runKey": "50694146355.1",
+        "failedWeeks": [],
+        "productionCompatible": false,
+        "productionHealth": {
+          "compatible": false,
+          "reason": "EXPECTED_MODEL_UNAVAILABLE",
+          "httpStatus": 200
+        },
+        "finalSourceAvailable": null,
+        "resultConflicts": [],
+        "scopeLimited": false
+      },
+      "id": "adec478137be1aec34d12b690f4cae02c2add535d99b22c79ea0c61550160897"
     }
   ]
 }
