@@ -73,8 +73,11 @@ test('a 60-second cold start validates against the completion clock, not request
 test('reservation and capture still evaluate current window after the health wait',async()=>{
  const text=await readFile(new URL('../scripts/run-model-only-cycle.mjs',import.meta.url),'utf8');
  assert.match(text,/ledger=reserveModelGames\(ledger,receipts,\{now:clock\(\),runKey,failedWeeks,allowReservations:productionCompatible\}\)/);
- assert.match(text,/if\(clock\(\)>Date.parse\(reserved.payload.game.kickoff\)-45\*60000\)throw Error\('WINDOW_CLOSED'\)/);
- assert.match(text,/AbortSignal.timeout\(20000\)/);
+ assert.match(text,/const cutoff=Date.parse\(reserved.payload.game.kickoff\)-45\*60000/);
+ assert.match(text,/requestReservedModel\(reserved.gameId,\{cutoff,expectedRelease,clock\}\)/);
+ const request=await readFile(new URL('../src/model-only-capture-request.mjs',import.meta.url),'utf8');
+ assert.match(request,/const TIMEOUT_MS=20_000/);
+ assert.match(request,/AbortSignal.timeout\(Math.min\(TIMEOUT_MS,cutoff-started\)\)/);
 });
 
 test('same Elo at HTTP 200 cannot mask a different commit or challenger object',async()=>{

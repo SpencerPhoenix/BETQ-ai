@@ -15,6 +15,16 @@ export function assertWorkflowIdentity(env){
    !['schedule','workflow_dispatch'].includes(env.GITHUB_EVENT_NAME)||
    !/^[1-9]\d*$/.test(env.GITHUB_RUN_ID||'')||!/^[1-9]\d*$/.test(env.GITHUB_RUN_ATTEMPT||''))fail('PUBLICATION_WORKFLOW_SCOPE_INVALID');
 }
+function officialResultsHttpDiagnostic(response,path,method){
+ const safe=(key,pattern)=>{const value=response.headers.get(key);return value&&pattern.test(value)?value:null;};
+ const endpoint=path.startsWith('/git/ref')?'REF':path.startsWith('/git/commits')?'COMMIT':path.startsWith('/git/trees')?'TREE':path.startsWith('/git/blobs')?'BLOB':'OTHER';
+ return {stage:'OFFICIAL_RESULTS_GITHUB',status:response.status,endpoint,
+  method:['GET','POST','PATCH'].includes(method)?method:'OTHER',
+  requestId:safe('x-github-request-id',/^[a-fA-F0-9:]{1,100}$/),
+  rateLimitRemaining:safe('x-ratelimit-remaining',/^\d{1,12}$/),
+  rateLimitReset:safe('x-ratelimit-reset',/^\d{1,12}$/),
+  retryAfter:safe('retry-after',/^\d{1,8}$/)};
+}
 export function githubClient({token=null,fetchImpl=fetch}={}){
  return async(path,{method='GET',body,raw=false,allow404=false}={})=>{
   if(!path.startsWith('/')||path.includes('..'))fail('PUBLICATION_API_PATH_INVALID');
@@ -25,7 +35,11 @@ export function githubClient({token=null,fetchImpl=fetch}={}){
     ...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},
    ...(body?{body:JSON.stringify(body)}:{})});
   if(allow404&&response.status===404)return {data:null,date:null};
-  if(!response.ok)fail('PUBLICATION_GITHUB_HTTP_'+response.status);
+  if(!response.ok){
+   const error=new Error('PUBLICATION_GITHUB_HTTP_'+response.status);
+   error.diagnostic=officialResultsHttpDiagnostic(response,path,method);
+   throw error;
+  }
   const text=await readBoundedText(response,raw?LIMIT:LIMIT*2);
   const date=Date.parse(response.headers.get('date'));
   return {data:raw?text:JSON.parse(text),date:Number.isFinite(date)?new Date(date).toISOString():null};
@@ -101,4 +115,4 @@ async function main(){
  if(!process.env.GITHUB_TOKEN)fail('PUBLICATION_TOKEN_MISSING');
  console.log(JSON.stringify(await publishLedger(path,{api:githubClient({token:process.env.GITHUB_TOKEN})})));
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{console.error(/^PUBLICATION_[A-Z0-9_]+$/.test(error.message)?error.message:'PUBLICATION_FAILED');process.exitCode=1;});
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{console.error(/^PUBLICATION_[A-Z0-9_]+$/.test(error.message)?error.message:'PUBLICATION_FAILED');if(error.diagnostic)console.error(JSON.stringify(error.diagnostic));process.exitCode=1;});

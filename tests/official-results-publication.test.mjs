@@ -49,3 +49,16 @@ test('Publisher fixed GitHub host scopes token and denies unsafe workflow identi
  const env={GITHUB_REPOSITORY:'SpencerPhoenix/BETQ-ai',GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'schedule',GITHUB_RUN_ID:'123',GITHUB_RUN_ATTEMPT:'1'};assert.doesNotThrow(()=>assertWorkflowIdentity(env));
  for(const patch of [{GITHUB_REPOSITORY:'foreign/repo'},{GITHUB_REF:'refs/heads/feature'},{GITHUB_EVENT_NAME:'push'}])assert.throws(()=>assertWorkflowIdentity({...env,...patch}));
 });
+
+test('Official result 403 records only allowlisted routing and rate metadata',async()=>{
+ const api=githubClient({fetchImpl:async()=>new Response('never print response body',{status:403,headers:{
+  'x-github-request-id':'ABCD:1234','x-ratelimit-remaining':'0','x-ratelimit-reset':'1796560000',
+  'retry-after':'private claimant','set-cookie':'password=secret'}})});
+ await assert.rejects(api('/git/ref/heads/'+BRANCH),error=>{
+  assert.equal(error.message,'PUBLICATION_GITHUB_HTTP_403');
+  assert.deepEqual(error.diagnostic,{stage:'OFFICIAL_RESULTS_GITHUB',status:403,endpoint:'REF',method:'GET',
+   requestId:'ABCD:1234',rateLimitRemaining:'0',rateLimitReset:'1796560000',retryAfter:null});
+  assert.doesNotMatch(JSON.stringify(error.diagnostic),/secret|claimant|evidence\//);
+  return true;
+ });
+});

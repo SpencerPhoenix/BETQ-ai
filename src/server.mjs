@@ -2,7 +2,7 @@ import {createDepthContextFeed,depthContextForGame} from './depth-context.mjs';
 import {createStaticRelease} from './static-release.mjs';
 import {createScheduledModelFeed} from './scheduled-model-feed.mjs';
 import {NFL_TEAMS} from './nfl-elo.mjs';
-import {createOfficialGameFeed,evaluateOnDemandGame,gameScope,discoverUpcomingGames} from './on-demand-game.mjs';
+import {createOfficialGameFeed,evaluateOnDemandGame,gameScope,discoverUpcomingGames,evaluateUpcomingSlate} from './on-demand-game.mjs';
 import http from 'node:http';
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {describeModelDelivery,describeModelOnlyRelease} from './model-delivery.mjs';
@@ -99,6 +99,7 @@ const ASSETS = new Map([
   ['/game-card', ['game-card.html','text/html; charset=utf-8']],
   ['/prepared-ledger.js', ['prepared-ledger.js','text/javascript; charset=utf-8']],
   ['/automatic-card.js', ['automatic-card.js','text/javascript; charset=utf-8']],
+  ['/game-slate.js', ['game-slate.js','text/javascript; charset=utf-8']],
   ['/game-card.js', ['game-card.js','text/javascript; charset=utf-8']],
   ['/game-card.css', ['game-card.css','text/css; charset=utf-8']],
   ['/', ['index.html', 'text/html; charset=utf-8']],
@@ -322,6 +323,7 @@ export function createHandler({
         });
         if (url.pathname === '/api/prepared-games') return reply(res,200,await scheduledModelFeed.get());
         if (url.pathname === '/api/upcoming-games') return reply(res,200,await discoverUpcomingGames(officialGameFeed,{clock}));
+        if (url.pathname === '/api/upcoming-slate') return reply(res,200,await evaluateUpcomingSlate(officialGameFeed,{artifact:nflArtifact,clock}));
         if (url.pathname === '/api/game-evaluation') {
           const gameId=url.searchParams.get('gameId');
           try{gameScope(gameId);}catch{return reply(res,400,{error:{code:'INVALID_GAME_ID'}});}

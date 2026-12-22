@@ -3,12 +3,10 @@
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';import {fileURLToPath} from 'node:url';import {createHash} from 'node:crypto';
 import {createOfficialGameFeed,discoveryWeeks,gameScope} from '../src/on-demand-game.mjs';
-import {readBoundedText} from '../src/integrity.mjs';
 import {retryUnavailableOfficialWeeks,fetchFinalScheduleCsv} from '../src/model-final-source-retry.mjs';import {parseCsv,cleanGames} from '../src/nfl-elo.mjs';
-import {projectModelOnlyResponse} from '../src/model-only-projection.mjs';
+import {requestReservedModel,captureFailureReason} from '../src/model-only-capture-request.mjs';
 import {inspectModelOnlyHealth} from '../src/model-only-health.mjs';
 import {describeModelOnlyRelease} from '../src/model-delivery.mjs';
-import {GAME_CARD_ORIGIN} from '../src/model-only-receipt.mjs';
 import {emptyModelLedger,validateModelLedger,assertLedgerAppend,reserveModelGames,appendModelCapture,ledgerEvent,NFLVERSE_SCHEDULE,sameOfficialFinal} from '../src/scheduled-model-ledger.mjs';
 const [mode,path,...extra]=process.argv.slice(2),runKey=`${process.env.GITHUB_RUN_ID}.${process.env.GITHUB_RUN_ATTEMPT}`;
 if(!['reserve','capture','settle'].includes(mode)||!path||extra.length||!/^\d+\.\d+$/.test(runKey))throw Error('Expected reserve|capture|settle LEDGER_PATH and workflow run identity');
@@ -81,17 +79,10 @@ if(mode==='reserve'){
  for(const reserved of ledger.events.filter(e=>e.type==='RESERVED'&&e.payload.runKey===runKey)){
   if(ledger.events.some(e=>['CAPTURED','CAPTURE_FAILED'].includes(e.type)&&e.gameId===reserved.gameId))continue;
   try{
-   if(clock()>Date.parse(reserved.payload.game.kickoff)-45*60000)throw Error('WINDOW_CLOSED');
-   const requestStartedAt=new Date().toISOString(),response=await fetch(GAME_CARD_ORIGIN+'/api/game-evaluation?gameId='+encodeURIComponent(reserved.gameId),{credentials:'omit',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(20000)});
-   if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw Error('GAME_CARD_UNAVAILABLE');
-   if(expectedRelease&&(response.headers.get('x-betq-release-commit')!==expectedRelease.commit||
-      response.headers.get('x-betq-challenger-sha256')!==expectedRelease.challengerCanonicalSha256)){
-    await response.body?.cancel().catch(()=>{});
-    throw Error('GAME_CARD_RELEASE_CHANGED');
-   }
-   const data=JSON.parse(await readBoundedText(response,100000));
-   ledger=appendModelCapture(ledger,reserved.gameId,projectModelOnlyResponse(data),{artifact,challengerArtifact,requestStartedAt,receivedAt:new Date().toISOString(),runKey});
-  }catch(error){ledgerEvent(ledger,'CAPTURE_FAILED',reserved.gameId,{reservationId:reserved.id,reason:error?.message==='GAME_CARD_RELEASE_CHANGED'?'GAME_CARD_RELEASE_CHANGED':'SOURCE_MODEL_OR_WINDOW_UNAVAILABLE'},clock());}
+   const cutoff=Date.parse(reserved.payload.game.kickoff)-45*60000;
+   const result=await requestReservedModel(reserved.gameId,{cutoff,expectedRelease,clock});
+   ledger=appendModelCapture(ledger,reserved.gameId,result.data,{artifact,challengerArtifact,requestStartedAt:result.requestStartedAt,receivedAt:result.receivedAt,runKey});
+  }catch(error){ledgerEvent(ledger,'CAPTURE_FAILED',reserved.gameId,{reservationId:reserved.id,reason:captureFailureReason(error)},clock());}
   await saveCandidate(ledger);
  }
 }

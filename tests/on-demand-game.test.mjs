@@ -125,3 +125,29 @@ test('actual runtime publishes the same release in health and at the capture res
  assert.equal(r.headers.get('x-betq-challenger-sha256'),h.modelOnlyRelease.challengerCanonicalSha256);
  assert.equal((await r.json()).market.providerCreditsUsed,0);
 });
+
+import {evaluateUpcomingSlate} from '../src/on-demand-game.mjs';
+test('Slate HTTP endpoint shows the entire ET day including started games and never touches odds',async t=>{
+ const early={...fixture,gameId:'2026_10_KC_LV',home:'LV',away:'KC',kickoff:new Date(now).toISOString()};
+ const later={...fixture,gameId:'2026_10_CHI_GB',home:'GB',away:'CHI',kickoff:'2026-11-18T01:15:00.000Z'};
+ let paid=0;
+ const read=async(_,week)=>{
+  if(week===9)throw Error('source-down');
+  const s=schedule();s.receipt.games=week===10?[later,{...fixture,summaryPhase:null,summaryState:'ABSENT'},early]:[];return s;
+ };
+ const s=http.createServer(createHandler({clock:()=>now,nflArtifact:artifact,officialGameFeed:{getWeek:read},
+ source:{status:()=>({configured:true}),get:()=>{paid++;throw Error('paid forbidden');}}}));
+ await new Promise(resolve=>s.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>s.close(resolve)));
+ const base='http://127.0.0.1:'+s.address().port;
+ const card=await (await fetch(base+'/game-card')).text();assert.match(card,/id="slate-outlook"/);
+ assert.equal((await fetch(base+'/game-slate.js')).status,200);
+ const r=await (await fetch(base+'/api/upcoming-slate')).json();
+ assert.equal(r.slateDate,'2026-11-16');assert.deepEqual(r.failedWeeks,[9]);assert.equal(r.durablyArchived,false);assert.equal(r.completeLeagueCoverageVerified,false);assert.equal(r.providerCreditsUsed,0);
+ assert.deepEqual(r.games.map(g=>g.gameId),[early.gameId,fixture.gameId]);assert.equal(r.games[0].reason,'GAME_STARTED_OR_COMPLETED');assert.equal(r.games[0].homeWinProbability,undefined);
+ assert.equal(r.games[1].homeWinProbability,expected);assert.equal(paid,0);
+});
+test('Slate suppresses duplicate fixture probabilities and rejects stale schedule weeks',async()=>{
+ const feed={getWeek:async(_,w)=>{const s=schedule();if(w===11)s.receipt.observedAt=new Date(now-300000).toISOString();return s;}};
+ const r=await evaluateUpcomingSlate(feed,{clock:()=>now,artifact});assert.deepEqual(r.failedWeeks,[11]);
+ assert.equal(r.games.length,1);assert.equal(r.games[0].reason,'DUPLICATE_OFFICIAL_FIXTURE');assert.equal(r.games[0].homeWinProbability,undefined);
+});
