@@ -72,8 +72,11 @@ test('a 60-second cold start validates against the completion clock, not request
 });
 test('reservation and capture still evaluate current window after the health wait',async()=>{
  const text=await readFile(new URL('../scripts/run-model-only-cycle.mjs',import.meta.url),'utf8');
- assert.match(text,/ledger=reserveModelGames\(ledger,receipts,\{now:clock\(\),runKey,failedWeeks,allowReservations:productionCompatible\}\)/);
- assert.match(text,/if\(clock\(\)>Date.parse\(reserved.payload.game.kickoff\)-45\*60000\)throw Error\('WINDOW_CLOSED'\)/);
+ assert.match(text,/const selection=selectScopedReceipts\(captureScope,receipts,ledger,clock\(\)\);/);
+ assert.match(text,/ledger=reserveModelGames\(ledger,selection.receipts,\{now:clock\(\),runKey,failedWeeks,allowReservations:productionCompatible\}\)/);
+ assert.ok(text.indexOf('const productionHealth=await inspectModelOnlyHealth')<text.indexOf('const selection=selectScopedReceipts'));
+ assert.match(text,/assertWindowOpen\(captureScope,Date.parse\(receivedAt\)\)/);
+ assert.match(text,/if\(clock\(\)>=Date.parse\(reserved.payload.game.kickoff\)-45\*60000\)throw Error\('WINDOW_CLOSED'\)/);
  assert.match(text,/AbortSignal.timeout\(20000\)/);
 });
 

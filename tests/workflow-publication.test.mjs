@@ -72,6 +72,18 @@ const assertWriterEvents = (text, name, cron = []) => {
     '        required: false',
     '        type: string',
     "        default: ''"
+  ] : workflowStem(name) === 'model-only-scheduled' ? [
+    '    inputs:',
+    '      fixture_windows:',
+    "        description: 'JSON array of exact NFL gameId, providerGameId and kickoff UTC; blank for legacy unscoped run'",
+    '        required: false',
+    '        type: string',
+    "        default: ''",
+    '      expected_release_sha:',
+    "        description: 'Exact bound collector SHA; required with fixture_windows'",
+    '        required: false',
+    '        type: string',
+    "        default: ''"
   ] : [];
   const expected = ['  workflow_dispatch:', ...recoveryInputs, ...(cron.length ? ['  schedule:', ...cron.map(value => `    - cron: '${value}'`)] : [])].join('\n');
   // Exact allowlist excludes push, PR, workflow_run, repository_dispatch, aliases,
@@ -343,4 +355,15 @@ test('Latency canaries remain no-op, read-only, isolated, and attributable', asy
   }
   assert.ok((await read('p0-schedule-latency-canary')).includes('github.event.schedule'));
   assert.ok((await read('p0-dispatch-latency-canary')).includes('inputs.measurement_id'));
+});
+
+test('Scoped collector waits before fresh preflight, requires exact release and retains global writer group',async()=>{
+ const text=await read('model-only-scheduled'),steps=text.split(/^      - /m);
+ assert.ok(text.indexOf('run: node scripts/model-collector-window-preflight.mjs')<text.indexOf('run: |',text.indexOf('name: Verify release binding')));
+ assert.equal((text.match(/P0_FIXTURE_WINDOWS:/g)||[]).length,2);
+ assert.equal((text.match(/P0_EXPECTED_RELEASE_SHA:/g)||[]).length,2);
+ assert.match(text,/grep -Fq 'P0_COLLECTOR_WINDOW_V1'/);
+ assert.ok(text.lastIndexOf('run: node scripts/model-collector-window-preflight.mjs')<text.indexOf('run: node scripts/run-model-only-cycle.mjs reserve'));
+ assert.ok(steps.filter(s=>s.includes('model-collector-window-preflight.mjs')).every(s=>!s.includes('GITHUB_TOKEN:')));
+ assert.throws(()=>assertWriterEvents(text.replace('      fixture_windows:', '      arbitrary_input:'),'model-only-scheduled',modelOnlySchedules['model-only-scheduled']));
 });
