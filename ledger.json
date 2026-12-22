@@ -12868,6 +12868,34 @@
         "scopeLimited": false
       },
       "id": "c4def30020fe438a2567ff349e5d1c24ef7c97a9389b1b0b3e953daabe7e80fa"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-22T08:02:35.208Z",
+      "payload": {
+        "runKey": "51005988712.1",
+        "failedWeeks": [],
+        "productionCompatible": false,
+        "productionHealth": {
+          "compatible": false,
+          "reason": "EXPECTED_MODEL_UNAVAILABLE",
+          "httpStatus": 200
+        },
+        "finalSourceAvailable": true,
+        "resultConflicts": [],
+        "scopeLimited": false,
+        "phase": "SETTLEMENT",
+        "sourceRecovery": {
+          "retriedOfficialWeeks": [],
+          "recoveredOfficialWeeks": [],
+          "unavailableOfficialWeeks": [],
+          "secondSourceRequested": true,
+          "secondSourceOutcome": "AVAILABLE",
+          "secondSourceAttempts": 1
+        }
+      },
+      "id": "4f5a3146df010014774506a693eef5e509f6bb1f610b7a04421b638d2162494a"
     }
   ]
 }
