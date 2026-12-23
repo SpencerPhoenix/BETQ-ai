@@ -3,9 +3,9 @@
   "season": 2026,
   "source": "NFLVERSE_DEPTH_CHARTS",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv.gz",
-  "sourceLoadAt": "2026-12-23T07:01:09.000Z",
-  "collectedAt": "2026-12-23T15:51:56.480Z",
-  "sourceSha256": "4c3a8592e4750916c602cff7af9c1ecc674d35b1da9451f08cff5ad2339fafc0",
+  "sourceLoadAt": "2026-12-23T17:01:25.000Z",
+  "collectedAt": "2026-12-23T23:13:13.076Z",
+  "sourceSha256": "413b3aa0b371e0ad81b82fc175d184a44ed3e747bcff2e03bbe2dc1bc159426d",
   "teams": {
     "ARI": {
       "player": "Carson Beck",
@@ -108,12 +108,12 @@
       "playerId": "15864"
     },
     "PHI": {
-      "player": "Joe Milton III",
-      "playerId": "4360698"
+      "player": "Tanner McKee",
+      "playerId": "4685201"
     },
     "PIT": {
-      "player": "Mason Rudolph",
-      "playerId": "3116407"
+      "player": "Will Howard",
+      "playerId": "4429955"
     },
     "SEA": {
       "player": "Sam Darnold",
