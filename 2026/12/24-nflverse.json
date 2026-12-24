@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "kind": "P0_LICENSED_SCHEDULE_DIGEST_V1",
+  "utcDay": "2026-12-24",
+  "observedAt": "2026-12-24T15:39:56.325Z",
+  "snapshotSha256": "45235a73c679f0f4c485d74dcc6ca06e73ab9a1951f70978ce6181ae32ad98a2",
+  "upstreamBodySha256": "1585a21d785d933893496026ee29f7748687ad0c9b0c56ad268368be2b90f0be",
+  "githubRunId": 51616787419,
+  "runAttempt": 1,
+  "season": 2026,
+  "fixtureCount": 272,
+  "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
+  "attribution": "nflverse/nflverse-data schedules, CC BY 4.0; maintained from Lee Sharpe nfldata",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "sourcePublicationTimeVerified": false,
+  "independentExternalTimestamp": false,
+  "paidOddsRequests": 0,
+  "evidenceBranch": "evidence/p0-schedule-digests",
+  "forecastLedgerModified": false
+}
