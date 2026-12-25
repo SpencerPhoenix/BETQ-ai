@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-12-22T17:58:01.127Z"
+    "extractedUTC": "2026-12-25T17:42:22.785Z"
   },
-  "generatedAt": "2026-12-22T17:58:01.127Z",
-  "completedGamesSha256": "b3ea3f379fb19265e47b5f0431397ca79db7d7b50cfde432c39796e68f34b086",
+  "generatedAt": "2026-12-25T17:42:22.785Z",
+  "completedGamesSha256": "1004d2f024bc35013aa6e9149e65fd078acb1b139175ec8d043adf175e3c3d05",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-22T17:58:00.910Z",
+    "asOf": "2026-12-25T17:42:22.594Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7500,
+    "acceptedGames": 7501,
     "rejected": {
-      "recentOrFuture": 48,
+      "recentOrFuture": 47,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -68,8 +68,8 @@
         "lastGameDate": "2026-12-20"
       },
       "HOU": {
-        "games": 14,
-        "lastGameDate": "2026-12-20"
+        "games": 15,
+        "lastGameDate": "2026-12-24"
       },
       "BUF": {
         "games": 14,
@@ -140,8 +140,8 @@
         "lastGameDate": "2026-12-20"
       },
       "PHI": {
-        "games": 14,
-        "lastGameDate": "2026-12-19"
+        "games": 15,
+        "lastGameDate": "2026-12-24"
       },
       "WAS": {
         "games": 14,
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-12-21",
+  "lastGameDate": "2026-12-24",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7500,
-  "completed2026": 224,
+  "completedGames": 7501,
+  "completed2026": 225,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -231,7 +231,7 @@
     "DEN": 1661.8854842489168,
     "DET": 1641.4032322032112,
     "GB": 1535.0010948782788,
-    "HOU": 1469.6725492664486,
+    "HOU": 1488.085467556033,
     "IND": 1381.4551304269644,
     "JAX": 1605.1087816395502,
     "KC": 1539.6514765466154,
@@ -244,7 +244,7 @@
     "NO": 1393.6155044400798,
     "NYG": 1491.080473772985,
     "NYJ": 1396.5229810448275,
-    "PHI": 1417.0440254702812,
+    "PHI": 1398.6311071806967,
     "PIT": 1546.263862412169,
     "SEA": 1634.638982502599,
     "SF": 1706.4333721726941,
