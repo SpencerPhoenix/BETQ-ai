@@ -2,7 +2,7 @@
 """Independent, bounded recovery for the licensed P0 digest. Dry-run by default.
 No NFL.com, odds, forecasting, receipt writes, or secret logging.
 Run on an independent Linux host; use a repository-scoped token with Actions
-read/write and Contents read. The original independent auditor is unchanged.
+read and Contents read. Live dispatch is disabled; use Cloudflare only. The original independent auditor is unchanged.
 """
 import argparse
 import base64
@@ -73,6 +73,8 @@ class GitHub:
         self.opener = urllib.request.build_opener(NoRedirect())
 
     def request(self, path, method='GET', payload=None, allowed=(200,)):
+        if method != 'GET':
+            raise Unsafe('PYTHON_DISPATCH_DISABLED')
         request = urllib.request.Request(API + path,
             data=None if payload is None else json.dumps(payload).encode(), method=method,
             headers={'Authorization': 'Bearer ' + self.token, 'Accept': 'application/vnd.github+json',
@@ -138,8 +140,9 @@ class GitHub:
         return self.pages(f'/actions/runs?branch=main&created={prior}..{day}', 'workflow_runs')
 
     def dispatch(self, day, request_id):
-        self.request(f'/actions/workflows/{WORKFLOW_ID}/dispatches', 'POST',
-                     {'ref': 'main', 'inputs': {'recovery_day': day, 'recovery_request_id': request_id}}, allowed=(204, 200))
+        # The Cloudflare coordinator is the only authorized live dispatcher.
+        # Retain offline decision/fixture interfaces without permitting a real POST.
+        raise Unsafe('PYTHON_DISPATCH_DISABLED')
 
     def download_resource(self, path):
         status, body, headers = self.request(path, allowed=(200, 302, 303, 307))
@@ -394,10 +397,12 @@ def load_state(path, *, apply=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--apply', action='store_true', help='Authorize live recovery dispatches only')
+    parser.add_argument('--apply', action='store_true', help='Retired: live dispatch is Cloudflare-only')
     parser.add_argument('--initialize-state', action='store_true', help='Explicitly create a new journal after operator review')
     parser.add_argument('--state', required=True, type=pathlib.Path, help='Persistent local journal, not repository')
     args = parser.parse_args()
+    if args.apply:
+        raise Unsafe('PYTHON_DISPATCH_DISABLED')
     args.state.parent.mkdir(parents=True, exist_ok=True)
     with open(str(args.state) + '.lock', 'a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
