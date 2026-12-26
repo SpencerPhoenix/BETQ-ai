@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-12-25T17:42:22.785Z"
+    "extractedUTC": "2026-12-26T16:51:32.128Z"
   },
-  "generatedAt": "2026-12-25T17:42:22.785Z",
-  "completedGamesSha256": "1004d2f024bc35013aa6e9149e65fd078acb1b139175ec8d043adf175e3c3d05",
+  "generatedAt": "2026-12-26T16:51:32.128Z",
+  "completedGamesSha256": "2d1bd758ccfc489a14b5edf3511fa4385c256197cb48a308b7693fd7ecde9a56",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-25T17:42:22.594Z",
+    "asOf": "2026-12-26T16:51:31.921Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7501,
+    "acceptedGames": 7504,
     "rejected": {
-      "recentOrFuture": 47,
+      "recentOrFuture": 44,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -28,16 +28,16 @@
     "latestSeason": 2026,
     "teams": {
       "SEA": {
-        "games": 14,
-        "lastGameDate": "2026-12-19"
+        "games": 15,
+        "lastGameDate": "2026-12-25"
       },
       "NE": {
         "games": 14,
         "lastGameDate": "2026-12-21"
       },
       "LA": {
-        "games": 14,
-        "lastGameDate": "2026-12-20"
+        "games": 15,
+        "lastGameDate": "2026-12-25"
       },
       "SF": {
         "games": 14,
@@ -72,16 +72,16 @@
         "lastGameDate": "2026-12-24"
       },
       "BUF": {
-        "games": 14,
-        "lastGameDate": "2026-12-19"
+        "games": 15,
+        "lastGameDate": "2026-12-25"
       },
       "CAR": {
         "games": 14,
         "lastGameDate": "2026-12-20"
       },
       "CHI": {
-        "games": 14,
-        "lastGameDate": "2026-12-19"
+        "games": 15,
+        "lastGameDate": "2026-12-25"
       },
       "JAX": {
         "games": 14,
@@ -104,8 +104,8 @@
         "lastGameDate": "2026-12-20"
       },
       "GB": {
-        "games": 14,
-        "lastGameDate": "2026-12-20"
+        "games": 15,
+        "lastGameDate": "2026-12-25"
       },
       "LV": {
         "games": 14,
@@ -152,8 +152,8 @@
         "lastGameDate": "2026-12-21"
       },
       "DEN": {
-        "games": 14,
-        "lastGameDate": "2026-12-20"
+        "games": 15,
+        "lastGameDate": "2026-12-25"
       }
     },
     "limitations": [
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-12-24",
+  "lastGameDate": "2026-12-25",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7501,
-  "completed2026": 225,
+  "completedGames": 7504,
+  "completed2026": 228,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -222,20 +222,20 @@
     "ARI": 1369.1055714044799,
     "ATL": 1420.3846533902959,
     "BAL": 1409.7118651335104,
-    "BUF": 1697.9816479530398,
+    "BUF": 1717.343118508398,
     "CAR": 1516.5793337995472,
-    "CHI": 1645.9689405208733,
+    "CHI": 1658.5185242520988,
     "CIN": 1524.6712038752141,
     "CLE": 1473.024295503495,
     "DAL": 1413.8629690000928,
-    "DEN": 1661.8854842489168,
+    "DEN": 1642.5240136935586,
     "DET": 1641.4032322032112,
-    "GB": 1535.0010948782788,
+    "GB": 1522.4515111470532,
     "HOU": 1488.085467556033,
     "IND": 1381.4551304269644,
     "JAX": 1605.1087816395502,
     "KC": 1539.6514765466154,
-    "LA": 1570.605366914766,
+    "LA": 1555.621236049136,
     "LAC": 1389.0205634973918,
     "LV": 1386.827225770652,
     "MIA": 1323.5294862370956,
@@ -246,7 +246,7 @@
     "NYJ": 1396.5229810448275,
     "PHI": 1398.6311071806967,
     "PIT": 1546.263862412169,
-    "SEA": 1634.638982502599,
+    "SEA": 1649.6231133682288,
     "SF": 1706.4333721726941,
     "TB": 1428.2251077998267,
     "TEN": 1340.4803277145566,
