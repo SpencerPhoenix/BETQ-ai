@@ -14452,6 +14452,106 @@
         }
       },
       "id": "50e40bea913a030aac601cfe3022fc21914b94aa01f06bf998ca6aac680824b8"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-27T19:14:52.980Z",
+      "payload": {
+        "runKey": "52158076639.1",
+        "failedWeeks": [],
+        "phase": "STARTED"
+      },
+      "id": "a60c7be6c83207e0c31ea8767b2ad14ab3096089f6b44ce63b15cec072afaa45"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-27T19:15:12.053Z",
+      "payload": {
+        "runKey": "52158076639.1",
+        "failedWeeks": []
+      },
+      "id": "92e03275424f8b996d3f8752a020b67a15fafa6611eaf16059ee1ebab1c7acb9"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_16_TB_ATL",
+      "at": "2026-12-27T19:15:12.053Z",
+      "payload": {
+        "kickoff": "2026-12-27T18:00:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "32215eec480fb5bda1b426256b027d15a769e45ed4eec698e8139011befead61"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_16_CAR_PIT",
+      "at": "2026-12-27T19:15:12.053Z",
+      "payload": {
+        "kickoff": "2026-12-27T18:00:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "61f66e5649b410b6c076349fd1ff451119ef3ec70c90f22b34dc9ff219863cca"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_16_CLE_BAL",
+      "at": "2026-12-27T19:15:12.053Z",
+      "payload": {
+        "kickoff": "2026-12-27T18:00:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "70c4a01e400d63bba3cb72e8623169f09896274d253d0d2fb97324fb9c392a17"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_16_LAC_MIA",
+      "at": "2026-12-27T19:15:12.053Z",
+      "payload": {
+        "kickoff": "2026-12-27T18:00:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "b255b74685a937b528be5f85eb78cc5fdde91bf384c8ed476dc44497ca8a5019"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_16_ARI_NO",
+      "at": "2026-12-27T19:15:12.053Z",
+      "payload": {
+        "kickoff": "2026-12-27T18:00:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "4e044e3e479265bcead6b0b2c232288bb70093db8ea2e5fed968f922c0f0a62b"
+    },
+    {
+      "type": "MISSED",
+      "gameId": "2026_16_NE_NYJ",
+      "at": "2026-12-27T19:15:12.053Z",
+      "payload": {
+        "kickoff": "2026-12-27T18:00:00.000Z",
+        "reason": "WINDOW_ELAPSED"
+      },
+      "id": "2dcccace77bd7a12febde26d31240107c2eb491274769bc1d286d5d1a3b02324"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2026-12-27T19:15:12.122Z",
+      "payload": {
+        "runKey": "52158076639.1",
+        "failedWeeks": [],
+        "productionCompatible": false,
+        "productionHealth": {
+          "compatible": false,
+          "reason": "EXPECTED_MODEL_UNAVAILABLE",
+          "httpStatus": 200
+        },
+        "finalSourceAvailable": null,
+        "resultConflicts": [],
+        "scopeLimited": false
+      },
+      "id": "c3eda107a2bc248c5e90f1428ea9d67d4d7709b2e0e48317c919b4ec333ec00a"
     }
   ]
 }
