@@ -3,9 +3,9 @@
   "season": 2026,
   "source": "NFLVERSE_DEPTH_CHARTS",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv.gz",
-  "sourceLoadAt": "2026-12-27T17:01:14.000Z",
-  "collectedAt": "2026-12-27T22:27:39.988Z",
-  "sourceSha256": "94ab230442af3928f8db070c7f87634e0023917cba88b24d1edcea35efed2e7a",
+  "sourceLoadAt": "2026-12-28T17:01:20.000Z",
+  "collectedAt": "2026-12-28T19:13:29.435Z",
+  "sourceSha256": "0ecc1ba2b7f484d269f845cd2399df60852c8062c0cd296d2f695956d403d2a9",
   "teams": {
     "ARI": {
       "player": "Carson Beck",
@@ -92,8 +92,8 @@
       "playerId": "14880"
     },
     "NE": {
-      "player": "Tommy DeVito",
-      "playerId": "4240391"
+      "player": "Drake Maye",
+      "playerId": "4431452"
     },
     "NO": {
       "player": "Tyler Shough",
@@ -112,8 +112,8 @@
       "playerId": "4685201"
     },
     "PIT": {
-      "player": "Will Howard",
-      "playerId": "4429955"
+      "player": "Drew Allar",
+      "playerId": "4714771"
     },
     "SEA": {
       "player": "Sam Darnold",
