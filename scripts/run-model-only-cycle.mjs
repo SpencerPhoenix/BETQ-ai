@@ -9,6 +9,7 @@ import {projectModelOnlyResponse} from '../src/model-only-projection.mjs';
 import {inspectModelOnlyHealth} from '../src/model-only-health.mjs';
 import {describeModelOnlyRelease} from '../src/model-delivery.mjs';
 import {GAME_CARD_ORIGIN} from '../src/model-only-receipt.mjs';
+import {scopeFromEnv,assertWindowOpen,assertScopeGame,selectScopedReceipts} from '../src/model-collector-window.mjs';
 import {emptyModelLedger,validateModelLedger,assertLedgerAppend,reserveModelGames,appendModelCapture,ledgerEvent,NFLVERSE_SCHEDULE,sameOfficialFinal} from '../src/scheduled-model-ledger.mjs';
 const [mode,path,...extra]=process.argv.slice(2),runKey=`${process.env.GITHUB_RUN_ID}.${process.env.GITHUB_RUN_ATTEMPT}`;
 if(!['reserve','capture','settle'].includes(mode)||!path||extra.length||!/^\d+\.\d+$/.test(runKey))throw Error('Expected reserve|capture|settle LEDGER_PATH and workflow run identity');
@@ -21,15 +22,22 @@ const artifact=JSON.parse(await readFile(resolve(root,'data/nfl_elo.json'),'utf8
 const boundSha=process.env.BETQ_MODEL_ONLY_RELEASE_SHA;
 const expectedRelease=boundSha===undefined?null:describeModelOnlyRelease(boundSha,challengerArtifact);
 if(boundSha!==undefined&&!expectedRelease)throw Error('EXPECTED_RELEASE_IDENTITY_INVALID');
+const captureScope=scopeFromEnv();
+if(captureScope&&mode!=='settle')assertWindowOpen(captureScope,clock());
+if(captureScope&&mode==='settle')throw Error('P0_WINDOW_SCOPED_SETTLEMENT_FORBIDDEN');
 if(mode==='reserve'){
  ledgerEvent(ledger,'RUN',null,{runKey,failedWeeks:[],phase:'STARTED'},clock());
  const scope=discoveryWeeks(clock()),weeks=new Set(scope.weeks);
  for(const e of ledger.events.filter(e=>e.type==='RESERVED'))if(clock()-Date.parse(e.payload.game.kickoff)<14*86400000&&gameScope(e.gameId).season===scope.season)weeks.add(gameScope(e.gameId).week);
- const feed=createOfficialGameFeed(),reads=await Promise.all([...weeks].slice(0,6).map(async week=>({week,...await feed.getWeek(scope.season,week)})));
+ const targets=captureScope?[...new Map(captureScope.windows.map(w=>{const v=gameScope(w.gameId);return [v.season+':'+v.week,v]})).values()]:[...weeks].slice(0,6).map(week=>({season:scope.season,week}));
+ if(targets.length>6)throw Error('P0_WINDOW_TOO_MANY_SOURCE_WEEKS');
+ const feed=createOfficialGameFeed(),reads=await Promise.all(targets.map(async ({season,week})=>({week,...await feed.getWeek(season,week)})));
  const receipts=reads.filter(r=>r.available).map(r=>r.receipt),failedWeeks=reads.filter(r=>!r.available).map(r=>r.week);
  const productionHealth=await inspectModelOnlyHealth(artifact,{clock,expectedRelease}),productionCompatible=productionHealth.compatible;
  // A release mismatch blocks new reservations, not coverage reporting on closed windows.
- ledger=reserveModelGames(ledger,receipts,{now:clock(),runKey,failedWeeks,allowReservations:productionCompatible});
+ const selection=selectScopedReceipts(captureScope,receipts,ledger,clock());
+ if(captureScope)console.log(JSON.stringify({scopeOutcomes:selection.outcomes,paidRequests:0}));
+ ledger=reserveModelGames(ledger,selection.receipts,{now:clock(),runKey,failedWeeks,allowReservations:productionCompatible});
  ledgerEvent(ledger,'RUN',null,{runKey,failedWeeks,productionCompatible,productionHealth,finalSourceAvailable:null,resultConflicts:[],scopeLimited:weeks.size>6},clock());
 }else if(mode==='settle'){
  const prior=ledger.events.filter(e=>e.type==='RUN'&&e.payload.runKey===runKey).at(-1)?.payload;
@@ -79,9 +87,11 @@ if(mode==='reserve'){
  const proof=JSON.parse(await readFile(path+'.publication-checkpoint.json','utf8')),bytes=await readFile(path);
  if(!/^[a-f0-9]{40}$/.test(proof.sha||'')||proof.reservationContentSha256!==createHash('sha256').update(bytes).digest('hex')||!Number.isFinite(Date.parse(proof.reservationServerDate))||clock()-Date.parse(proof.reservationServerDate)>120000||Date.parse(proof.reservationServerDate)>clock()+1500)throw Error('RESERVATION_REMOTE_READBACK_REQUIRED');
  for(const reserved of ledger.events.filter(e=>e.type==='RESERVED'&&e.payload.runKey===runKey)){
+  assertScopeGame(captureScope,reserved.payload.game);
+  assertWindowOpen(captureScope,clock());
   if(ledger.events.some(e=>['CAPTURED','CAPTURE_FAILED'].includes(e.type)&&e.gameId===reserved.gameId))continue;
   try{
-   if(clock()>Date.parse(reserved.payload.game.kickoff)-45*60000)throw Error('WINDOW_CLOSED');
+   if(clock()>=Date.parse(reserved.payload.game.kickoff)-45*60000)throw Error('WINDOW_CLOSED');
    const requestStartedAt=new Date().toISOString(),response=await fetch(GAME_CARD_ORIGIN+'/api/game-evaluation?gameId='+encodeURIComponent(reserved.gameId),{credentials:'omit',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(20000)});
    if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw Error('GAME_CARD_UNAVAILABLE');
    if(expectedRelease&&(response.headers.get('x-betq-release-commit')!==expectedRelease.commit||
@@ -90,7 +100,10 @@ if(mode==='reserve'){
     throw Error('GAME_CARD_RELEASE_CHANGED');
    }
    const data=JSON.parse(await readBoundedText(response,100000));
-   ledger=appendModelCapture(ledger,reserved.gameId,projectModelOnlyResponse(data),{artifact,challengerArtifact,requestStartedAt,receivedAt:new Date().toISOString(),runKey});
+   const receivedAt=new Date().toISOString();
+   if(Date.parse(receivedAt)>=Date.parse(reserved.payload.game.kickoff)-45*60000)throw Error('WINDOW_CLOSED');
+   assertWindowOpen(captureScope,Date.parse(receivedAt));
+   ledger=appendModelCapture(ledger,reserved.gameId,projectModelOnlyResponse(data),{artifact,challengerArtifact,requestStartedAt,receivedAt,runKey});
   }catch(error){ledgerEvent(ledger,'CAPTURE_FAILED',reserved.gameId,{reservationId:reserved.id,reason:error?.message==='GAME_CARD_RELEASE_CHANGED'?'GAME_CARD_RELEASE_CHANGED':'SOURCE_MODEL_OR_WINDOW_UNAVAILABLE'},clock());}
   await saveCandidate(ledger);
  }

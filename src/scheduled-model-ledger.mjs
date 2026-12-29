@@ -90,12 +90,13 @@ export function appendModelCapture(ledger,gameId,response,{artifact,challengerAr
  next.artifacts[artifactKey]=structuredClone(artifact);if(challengerKey)next.artifacts[challengerKey]=structuredClone(challengerArtifact);
  ledgerEvent(next,'CAPTURED',gameId,{reservationId:res.id,record,artifactKey,challengerKey},Date.parse(receivedAt));assertLedgerAppend(ledger,next);return next;
 }
-export function confirmModelPublication(ledger,{remoteCommit,serverDate,now=Date.now()}){
+export function confirmModelPublication(ledger,{remoteCommit,serverDate,now=Date.now(),runKey=null}){
  validateModelLedger(ledger);const raw=Date.parse(serverDate),observed=raw+1000;
  if(!/^[a-f0-9]{40}$/.test(remoteCommit)||!Number.isFinite(raw)||observed>now+1500||now-raw>120000)throw Error('REMOTE_READBACK_TIME_INVALID');
  const next=structuredClone(ledger);
  for(const e of ledger.events.filter(e=>e.type==='CAPTURED')){
-  if(first(ledger,'CUSTODY',e.gameId)||observed<Date.parse(e.at)||observed>=Date.parse(e.payload.record.kickoff))continue;
+  if(runKey!==null&&reservation(ledger,e.gameId)?.payload.runKey!==runKey)continue;
+  if(first(ledger,'CUSTODY',e.gameId)||observed<Date.parse(e.at)||observed>=Date.parse(e.payload.record.kickoff)-10*60000)continue;
   ledgerEvent(next,'CUSTODY',e.gameId,{captureId:e.id,remoteCommit,remoteObservedAt:new Date(observed).toISOString(),assurance:'OPERATOR_OBSERVED_AUTHENTICATED_GITHUB_READBACK',timestampBasis:'GITHUB_DATE_UPPER_BOUND_1S'},observed);
  }
  assertLedgerAppend(ledger,next);return next;
