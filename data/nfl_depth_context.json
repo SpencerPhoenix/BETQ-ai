@@ -3,9 +3,9 @@
   "season": 2026,
   "source": "NFLVERSE_DEPTH_CHARTS",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv.gz",
-  "sourceLoadAt": "2026-12-28T17:01:20.000Z",
-  "collectedAt": "2026-12-28T19:13:29.435Z",
-  "sourceSha256": "0ecc1ba2b7f484d269f845cd2399df60852c8062c0cd296d2f695956d403d2a9",
+  "sourceLoadAt": "2026-12-29T07:01:14.000Z",
+  "collectedAt": "2026-12-29T16:37:33.133Z",
+  "sourceSha256": "8f2c1ffd5cbc3887fbba24d24c69cf1d63c3206744351ff633a1fc71ae160e44",
   "teams": {
     "ARI": {
       "player": "Carson Beck",
@@ -84,8 +84,8 @@
       "playerId": "4837248"
     },
     "MIA": {
-      "player": "Malik Willis",
-      "playerId": "4242512"
+      "player": "Kyle McCord",
+      "playerId": "4433971"
     },
     "MIN": {
       "player": "Kirk Cousins",
