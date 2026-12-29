@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-12-28T21:29:06.140Z"
+    "extractedUTC": "2026-12-29T18:48:54.869Z"
   },
-  "generatedAt": "2026-12-28T21:29:06.140Z",
-  "completedGamesSha256": "c60c3f771b8cb1bca54bbbe14bb24bc5ba981bc7a5119edf7b2081ff09490d22",
+  "generatedAt": "2026-12-29T18:48:54.869Z",
+  "completedGamesSha256": "9c980e45c66a4f1eda4da9b8ea54addb366f822c73314deb384983df35f142d2",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-28T21:29:05.934Z",
+    "asOf": "2026-12-29T18:48:54.614Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7515,
+    "acceptedGames": 7516,
     "rejected": {
-      "recentOrFuture": 33,
+      "recentOrFuture": 32,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -92,8 +92,8 @@
         "lastGameDate": "2026-12-27"
       },
       "NYG": {
-        "games": 14,
-        "lastGameDate": "2026-12-20"
+        "games": 15,
+        "lastGameDate": "2026-12-28"
       },
       "DAL": {
         "games": 15,
@@ -116,8 +116,8 @@
         "lastGameDate": "2026-12-27"
       },
       "DET": {
-        "games": 14,
-        "lastGameDate": "2026-12-20"
+        "games": 15,
+        "lastGameDate": "2026-12-28"
       },
       "NO": {
         "games": 15,
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-12-27",
+  "lastGameDate": "2026-12-28",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7515,
-  "completed2026": 239,
+  "completedGames": 7516,
+  "completed2026": 240,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -229,7 +229,7 @@
     "CLE": 1450.8277507893422,
     "DAL": 1402.7637014938584,
     "DEN": 1642.5240136935586,
-    "DET": 1641.4032322032112,
+    "DET": 1652.0883850337818,
     "GB": 1522.4515111470532,
     "HOU": 1488.085467556033,
     "IND": 1368.0091990666415,
@@ -242,7 +242,7 @@
     "MIN": 1580.1311274964075,
     "NE": 1568.0287793802263,
     "NO": 1410.7846195378308,
-    "NYG": 1491.080473772985,
+    "NYG": 1480.3953209424144,
     "NYJ": 1425.8613142068693,
     "PHI": 1398.6311071806967,
     "PIT": 1523.1417072429936,
