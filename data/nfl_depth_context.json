@@ -3,9 +3,9 @@
   "season": 2026,
   "source": "NFLVERSE_DEPTH_CHARTS",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv.gz",
-  "sourceLoadAt": "2026-12-30T17:01:10.000Z",
-  "collectedAt": "2026-12-30T23:45:50.390Z",
-  "sourceSha256": "21946aaadc0b2a4a698d6752143b26a623ee0c92275348e6fd8b99e4a9f693dd",
+  "sourceLoadAt": "2026-12-31T07:01:28.000Z",
+  "collectedAt": "2026-12-31T16:30:44.013Z",
+  "sourceSha256": "d2ffcdeca2dafeead0716f78c91aaab7035117ff7f0e88d5cf8ccd62fcdc9f57",
   "teams": {
     "ARI": {
       "player": "Carson Beck",
@@ -96,8 +96,8 @@
       "playerId": "4431452"
     },
     "NO": {
-      "player": "Tyler Shough",
-      "playerId": "4360689"
+      "player": "Spencer Rattler",
+      "playerId": "4426339"
     },
     "NYG": {
       "player": "J.J. McCarthy",
