@@ -7,17 +7,17 @@
     "description": "NFL schedule release maintained by Lee Sharpe, published by nflverse",
     "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
     "license": "CC BY 4.0",
-    "extractedUTC": "2026-12-29T18:48:54.869Z"
+    "extractedUTC": "2027-01-01T18:51:16.041Z"
   },
-  "generatedAt": "2026-12-29T18:48:54.869Z",
-  "completedGamesSha256": "9c980e45c66a4f1eda4da9b8ea54addb366f822c73314deb384983df35f142d2",
+  "generatedAt": "2027-01-01T18:51:16.041Z",
+  "completedGamesSha256": "5241650ffbe70d5a20932ccfbda6e8a4500a9e15ba7560ba39f3e64d557f8ee4",
   "trainingInputSafety": {
     "policy": "NFL_SCHEDULE_DELAYED_RESULTS_V1",
-    "asOf": "2026-12-29T18:48:54.614Z",
+    "asOf": "2027-01-01T18:51:15.876Z",
     "minimumHoursAfterUtcGameDay": 12,
-    "acceptedGames": 7516,
+    "acceptedGames": 7517,
     "rejected": {
-      "recentOrFuture": 32,
+      "recentOrFuture": 31,
       "explicitNonfinal": 0,
       "venueUnknown": 0,
       "conflictingDuplicate": 0,
@@ -64,8 +64,8 @@
         "lastGameDate": "2026-12-26"
       },
       "BAL": {
-        "games": 15,
-        "lastGameDate": "2026-12-27"
+        "games": 16,
+        "lastGameDate": "2026-12-31"
       },
       "HOU": {
         "games": 15,
@@ -132,8 +132,8 @@
         "lastGameDate": "2026-12-27"
       },
       "CIN": {
-        "games": 15,
-        "lastGameDate": "2026-12-26"
+        "games": 16,
+        "lastGameDate": "2026-12-31"
       },
       "TB": {
         "games": 15,
@@ -163,13 +163,13 @@
     ]
   },
   "finalityCoverage": null,
-  "lastGameDate": "2026-12-28",
+  "lastGameDate": "2026-12-31",
   "seasons": [
     1999,
     2026
   ],
-  "completedGames": 7516,
-  "completed2026": 240,
+  "completedGames": 7517,
+  "completed2026": 241,
   "trainingProtocol": {
     "parameterTuning": "2018–2022 games (prior games only)",
     "calibration": "2023–2024 games (after hyperparameter selection)",
@@ -221,11 +221,11 @@
   "ratings": {
     "ARI": 1351.9364563067288,
     "ATL": 1399.3976729225108,
-    "BAL": 1431.9084098476633,
+    "BAL": 1419.1216914202557,
     "BUF": 1717.343118508398,
     "CAR": 1539.7014889687225,
     "CHI": 1658.5185242520988,
-    "CIN": 1538.117135235537,
+    "CIN": 1550.9038536629446,
     "CLE": 1450.8277507893422,
     "DAL": 1402.7637014938584,
     "DEN": 1642.5240136935586,
