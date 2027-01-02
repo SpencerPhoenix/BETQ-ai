@@ -3,9 +3,9 @@
   "season": 2026,
   "source": "NFLVERSE_DEPTH_CHARTS",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv.gz",
-  "sourceLoadAt": "2027-01-01T17:01:23.000Z",
-  "collectedAt": "2027-01-01T23:50:44.987Z",
-  "sourceSha256": "e56e6b694287349f669e742b6b6f89dff9b14833a9d343e28df321e8c76c87d4",
+  "sourceLoadAt": "2027-01-02T07:00:59.000Z",
+  "collectedAt": "2027-01-02T15:29:09.081Z",
+  "sourceSha256": "051794e6f90891a097fc8a2a8304741e874d04f0302c3e9541011fab6f904ff6",
   "teams": {
     "ARI": {
       "player": "Carson Beck",
@@ -100,8 +100,8 @@
       "playerId": "4426339"
     },
     "NYG": {
-      "player": "J.J. McCarthy",
-      "playerId": "4433970"
+      "player": "Jameis Winston",
+      "playerId": "2969939"
     },
     "NYJ": {
       "player": "Geno Smith",
