@@ -62,12 +62,12 @@ const assertWriterEvents = (text, name, cron = []) => {
   const actual = events(text).split('\n').filter(line => line.trim() && !line.trimStart().startsWith('#')).join('\n');
   const recoveryInputs = workflowStem(name) === 'p0-licensed-schedule-digest' ? [
     '    inputs:',
-    '      recovery_day:',
-    "        description: 'UTC date for independent recovery; leave blank for ordinary manual run'",
+    '      slot_key:',
+    "        description: 'Canonical UTC slot (YYYY-MM-DDT08:12:00Z); blank for ordinary manual run'",
     '        required: false',
     '        type: string',
     "        default: ''",
-    '      recovery_request_id:',
+    '      request_id:',
     "        description: 'Unique request ID from independent recovery controller'",
     '        required: false',
     '        type: string',
@@ -309,7 +309,7 @@ test('P0 recovery preserves exact source credential split and immutable publicat
   assert.ok(text.indexOf('id: recovery_guard')<text.indexOf('run: node scripts/snapshot-nflverse-schedule.mjs'));
   assert.ok(text.lastIndexOf('verify-capture')<text.indexOf('run: node scripts/publish-p0-schedule-digest.mjs'));
   assert.equal((text.match(/persist-credentials: false/g)||[]).length,2);
-  const mutated=text.replace('      recovery_day:', '      unreviewed_input:');
+  const mutated=text.replace('      slot_key:', '      unreviewed_input:');
   assert.throws(()=>assertWriterEvents(mutated,'p0-licensed-schedule-digest',scheduleDigestSchedules['p0-licensed-schedule-digest']));
 });
 
@@ -326,7 +326,7 @@ test('P0 recovery CI remains offline and independent of production dispatch',asy
 
 test('P0 recovery run name is a complete quoted YAML scalar (hash is not a comment)', async()=>{
   const workflow=await read('p0-licensed-schedule-digest');
-  assert.equal(workflow.split('\n').find(line=>line.startsWith('run-name: ')), "run-name: \"${{ inputs.recovery_day && format('P0 recovery {0} #{1}', inputs.recovery_day, inputs.recovery_request_id) || 'P0 licensed daily schedule digest' }}\"");
+  assert.equal(workflow.split('\n').find(line=>line.startsWith('run-name: ')), "run-name: \"${{ inputs.slot_key && format('P0 recovery {0} #{1}', inputs.slot_key, inputs.request_id) || 'P0 licensed daily schedule digest' }}\"");
 });
 
 

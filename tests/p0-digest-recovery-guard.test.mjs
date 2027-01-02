@@ -39,3 +39,34 @@ test('recovery dispatch resolves intended date',async()=>assert.equal(await reso
 test('malformed GitHub timestamp rejected',async()=>assert.rejects(resolveRunDay(runOpts({fetchImpl:async()=>response(200,{...run,created_at:'2026-02-30T10:14:00Z'})})),/P0_RECOVERY_RUN_UNVERIFIED/));
 test('capture validation blocks cross-midnight observation',async()=>{const dir=await mkdtemp(join(tmpdir(),'betq-guard-'));try{const capturedAt='2026-12-05T00:00:01.000Z';await writeFile(join(dir,'schedule.json'),JSON.stringify({capturedAt,season:2026}));await writeFile(join(dir,'receipt.json'),JSON.stringify({utcDay:'2026-12-05',sourceObservedAt:capturedAt}));await assert.rejects(verifyCaptureDay(dir,day),/P0_RECOVERY_CAPTURE_DAY_MISMATCH/);}finally{await rm(dir,{recursive:true,force:true});}});
 test('capture validation accepts same-date observation',async()=>{const dir=await mkdtemp(join(tmpdir(),'betq-guard-'));try{const capturedAt=day+'T10:15:02.000Z';await writeFile(join(dir,'schedule.json'),JSON.stringify({capturedAt,season:2026}));await writeFile(join(dir,'receipt.json'),JSON.stringify({utcDay:day,sourceObservedAt:capturedAt}));await verifyCaptureDay(dir,day);}finally{await rm(dir,{recursive:true,force:true});}});
+
+import {resolveRunIdentity,preflightSlot,verifySlotCapture} from '../scripts/p0-digest-recovery-guard.mjs';
+const lateRun={id:48690620608,run_attempt:1,workflow_id:437800152,head_branch:'main',event:'schedule',created_at:'2026-12-11T01:29:58Z',run_started_at:'2026-12-11T01:29:58Z'};
+const lateOpts={runId:String(lateRun.id),attempt:'1',event:'schedule',schedule:'12 8 * * *',token:'mock',now:new Date('2026-12-11T01:30:09Z'),fetchImpl:async()=>response(200,lateRun)};
+test('actual Dec 10 failure reproduced offline: authenticated late attempt maps to prior slot',async()=>{
+ const m=await resolveRunIdentity(lateOpts);
+ assert.equal(m.slotKey,'2026-12-10T08:12:00Z');assert.equal(m.executionStartedAt,lateRun.run_started_at);assert.equal(m.trigger,'primary');
+ assert.equal(await preflightSlot({metadata:m,now:lateOpts.now,api:{receipt:async()=>null}}),false);
+});
+test('wrong attempt, absent schedule and cross-slot capture refuse',async()=>{
+ await assert.rejects(resolveRunIdentity({...lateOpts,attempt:'2'}),/P0_RECOVERY_RUN_UNVERIFIED/);
+ await assert.rejects(resolveRunIdentity({...lateOpts,schedule:''}),/SLOT_SCHEDULE_UNVERIFIED/);
+ const m=await resolveRunIdentity(lateOpts);
+ await assert.rejects(preflightSlot({metadata:m,now:new Date('2026-12-11T08:12:00Z'),api:{receipt:async()=>null}}),/P0_RECOVERY_OUTSIDE_WINDOW/);
+});
+test('late primary with verified prior receipt skips; incomplete or invalid proof does not',async()=>{
+ const m=await resolveRunIdentity(lateOpts);
+ assert.equal(await preflightSlot({metadata:m,now:lateOpts.now,api:{receipt:async()=>({}),verifyReceipt:async()=>({status:'VERIFIED_RECOVERY_REQUESTED'})}}),true);
+ await assert.rejects(preflightSlot({metadata:m,now:lateOpts.now,api:{receipt:async()=>({}),verifyReceipt:async()=>({status:'PUBLICATION_IN_PROGRESS'})}}),/P0_RECOVERY_EXISTING_RECEIPT_UNVERIFIED/);
+});
+test('artifact retains actual next-day observation; slot metadata must match',async()=>{
+ const m=await resolveRunIdentity(lateOpts),dir=await mkdtemp(join(tmpdir(),'betq-slot-'));
+ try{
+  const capturedAt='2026-12-11T01:30:10.000Z',r={...m,utcDay:'2026-12-10',observationUtcDay:'2026-12-11',sourceObservedAt:capturedAt};
+  await writeFile(join(dir,'schedule.json'),JSON.stringify({capturedAt,season:2026}));
+  await writeFile(join(dir,'receipt.json'),JSON.stringify(r));
+  await verifySlotCapture(dir,m);
+  await writeFile(join(dir,'receipt.json'),JSON.stringify({...r,observationUtcDay:'2026-12-10'}));
+  await assert.rejects(verifySlotCapture(dir,m),/P0_RECOVERY_CAPTURE_DAY_MISMATCH/);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

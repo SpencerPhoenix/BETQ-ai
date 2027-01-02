@@ -2,6 +2,9 @@
 import {appendFile,readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {join} from 'node:path';
+import {identifyRunSlot,validateSlotMetadata,assertSlotObservation,assertSameSlotMetadata,captureAllowed,SLOT_METADATA_FIELDS} from '../ops/p0-cloud-recovery/slot-key.mjs';
+import {GitHub} from '../ops/p0-cloud-recovery/github.mjs';
+import {DIGEST} from '../ops/p0-cloud-recovery/core.mjs';
 const REPO='SpencerPhoenix/BETQ-ai';
 const BRANCH='evidence/p0-schedule-digests';
 const ROOT=`https://api.github.com/repos/${REPO}`;
@@ -51,16 +54,49 @@ export async function verifyCaptureDay(dir,day){
   const receipt=JSON.parse(await readFile(join(dir,'receipt.json'),'utf8'));
   if(!validTime(snapshot.capturedAt)||snapshot.capturedAt.slice(0,10)!==day||receipt.utcDay!==day||receipt.sourceObservedAt!==snapshot.capturedAt||snapshot.season!==expectedSeason(day)) throw Error('P0_RECOVERY_CAPTURE_DAY_MISMATCH');
 }
-async function main() {
-  const event=process.env.GITHUB_EVENT_NAME;
-  if(process.env.GITHUB_REPOSITORY!==REPO||process.env.GITHUB_REF!=='refs/heads/main'||!['schedule','workflow_dispatch'].includes(event)) throw Error('P0_RECOVERY_SCOPE');
-  if(process.argv[2]==='verify-capture'){
-    await verifyCaptureDay(process.env.P0_SNAPSHOT_DIR,process.env.P0_EXPECTED_DAY);return;
-  }
-  const requestedDay=process.env.RECOVERY_DAY??'',token=process.env.GITHUB_TOKEN;
-  const day=await resolveRunDay({runId:process.env.GITHUB_RUN_ID,event,requestedDay,requestId:process.env.RECOVERY_REQUEST_ID??'',token});
-  const skip=await preflight({day,token,event,recovery:!!requestedDay});
-  await appendFile(process.env.GITHUB_OUTPUT,`skip=${skip}\nday=${day}\n`);
-  console.log(skip?'P0_RECOVERY_EXISTING_RECEIPT_NO_OP':'P0_RECOVERY_MISSING_RECEIPT');
+// Resolve the exact attempt's authenticated start. github.event.schedule is
+// supplied by the reviewed workflow, not inferred from the calendar day.
+export async function resolveRunIdentity({runId,attempt,event,schedule='',requestedSlotKey='',requestId='',token,now=new Date(),fetchImpl=fetch}){
+ if(!/^[1-9]\d*$/.test(String(runId))||!/^[1-9]\d*$/.test(String(attempt))||!token)throw Error('P0_RECOVERY_SCOPE');
+ const res=await fetchImpl(ROOT+'/actions/runs/'+runId+'/attempts/'+attempt,{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},redirect:'error',signal:AbortSignal.timeout(15000)});
+ if(!res.ok)throw Error('P0_RECOVERY_RUN_UNVERIFIED');
+ const r=await res.json();
+ if(String(r.id)!==String(runId)||String(r.run_attempt)!==String(attempt)||r.workflow_id!==DIGEST.id||r.head_branch!=='main'||r.event!==event||!validTime(r.created_at)||!validTime(r.run_started_at)||Date.parse(r.run_started_at)<Date.parse(r.created_at)||Date.parse(r.run_started_at)>now.getTime())throw Error('P0_RECOVERY_RUN_UNVERIFIED');
+ const identity=identifyRunSlot({event,schedule,runStartedAt:r.run_started_at,requestedSlotKey,requestId});
+ return {slotKey:identity.slot.key,trigger:identity.trigger,eventName:identity.event,schedule:identity.schedule,requestId:identity.requestId,executionStartedAt:r.run_started_at,githubRunId:Number(runId),runAttempt:Number(attempt)};
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) main().catch(e=>{console.error(/^P0_RECOVERY_/.test(e.message)?e.message:'P0_RECOVERY_GUARD_FAILED');process.exitCode=1;});
+export async function preflightSlot({metadata,token,now=new Date(),api=new GitHub(token)}){
+ const id=validateSlotMetadata(metadata),s=id.slot;
+ // A verified existing receipt wins even if a later run arrived after cutoff.
+ // The artifact/readback verifier is used here, not a shallow JSON shape check.
+ const existing=await api.receipt(s);
+ if(existing!==null){
+  const proof=await api.verifyReceipt(existing,s,DIGEST);
+  if(!proof.status.startsWith('VERIFIED_')||proof.status==='VERIFIED_OFF_SLOT')throw Error('P0_RECOVERY_EXISTING_RECEIPT_UNVERIFIED');
+  return true;
+ }
+ if(!captureAllowed(s,now.getTime(),id.trigger)||(id.trigger==='recovery'&&now.getTime()<s.grace))throw Error('P0_RECOVERY_OUTSIDE_WINDOW');
+ return false;
+}
+export async function verifySlotCapture(dir,metadata){
+ const snapshot=JSON.parse(await readFile(join(dir,'schedule.json'),'utf8'));
+ const receipt=JSON.parse(await readFile(join(dir,'receipt.json'),'utf8'));
+ const s=assertSlotObservation(metadata,snapshot.capturedAt);
+ assertSameSlotMetadata(metadata,receipt);
+ if(receipt.utcDay!==s.day||receipt.observationUtcDay!==snapshot.capturedAt.slice(0,10)||receipt.sourceObservedAt!==snapshot.capturedAt||snapshot.season!==expectedSeason(s.day))throw Error('P0_RECOVERY_CAPTURE_DAY_MISMATCH');
+}
+async function main() {
+ const event=process.env.GITHUB_EVENT_NAME;
+ if(process.env.GITHUB_REPOSITORY!==REPO||process.env.GITHUB_REF!=='refs/heads/main'||!['schedule','workflow_dispatch'].includes(event))throw Error('P0_RECOVERY_SCOPE');
+ if(process.argv[2]==='verify-capture'){
+  const metadata=JSON.parse(process.env.P0_SLOT_METADATA||'null');
+  await verifySlotCapture(process.env.P0_SNAPSHOT_DIR,metadata);return;
+ }
+ const token=process.env.GITHUB_TOKEN;
+ const metadata=await resolveRunIdentity({runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,event,schedule:process.env.P0_SCHEDULE??'',requestedSlotKey:process.env.P0_REQUESTED_SLOT_KEY??'',requestId:process.env.P0_REQUEST_ID??'',token});
+ const skip=await preflightSlot({metadata,token});
+ const day=metadata.slotKey.slice(0,10);
+ await appendFile(process.env.GITHUB_OUTPUT,'skip='+skip+'\nday='+day+'\nslot_metadata='+JSON.stringify(metadata)+'\n');
+ console.log(skip?'SKIPPED_ALREADY_PUBLISHED':'P0_RECOVERY_MISSING_RECEIPT');
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) main().catch(e=>{console.error(/^(?:P0_RECOVERY_|SLOT_)/.test(e.message)?e.message:'P0_RECOVERY_GUARD_FAILED');process.exitCode=1;});
