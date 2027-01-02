@@ -15896,6 +15896,50 @@
         }
       },
       "id": "fc38a608166d0059f8344b0ee47724fd6f11c8cabef72dcae18d1bf449fea305"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2027-01-02T00:35:54.549Z",
+      "payload": {
+        "runKey": "53223781894.1",
+        "failedWeeks": [],
+        "phase": "STARTED"
+      },
+      "id": "a730b25337cc7496b7f11c4e26f9a90fe1cb8b7650d97b19ddb7c357add8a0f0"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2027-01-02T00:36:13.672Z",
+      "payload": {
+        "runKey": "53223781894.1",
+        "failedWeeks": [
+          18
+        ]
+      },
+      "id": "c3d1cff30509481ca74389a722457b5a35c007026e0edbd82ac0ff53587c00c1"
+    },
+    {
+      "type": "RUN",
+      "gameId": null,
+      "at": "2027-01-02T00:36:13.756Z",
+      "payload": {
+        "runKey": "53223781894.1",
+        "failedWeeks": [
+          18
+        ],
+        "productionCompatible": false,
+        "productionHealth": {
+          "compatible": false,
+          "reason": "EXPECTED_MODEL_UNAVAILABLE",
+          "httpStatus": 200
+        },
+        "finalSourceAvailable": null,
+        "resultConflicts": [],
+        "scopeLimited": false
+      },
+      "id": "59652af474451c04f5834b00452e17aa81777424a1f743c481908cf273064658"
     }
   ]
 }
